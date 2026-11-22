@@ -18,6 +18,7 @@ $body_class = $meta['body_class'] ?? 'w-full min-h-screen overflow-x-hidden';
       <p id="alertcontent"></p>
       <div id="borderanimate"></div>
   </div>
+  <script src="<?= script_sls('/script.js') ?>"></script>
   <script src="<?= script_sls('/alert.js') ?>"></script>
   <?php if ($get_msg !== ''): ?>
   <script>

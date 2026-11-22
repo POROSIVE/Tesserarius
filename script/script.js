@@ -1,7 +1,7 @@
 
 
 // I don't wanna deal with remaking script that works
-function dialogOpen(Ids) {
+function showElem(Ids) {
     const elem = document.getElementById(Ids);
     if (!elem) return;
     const computed = window.getComputedStyle(elem).display;

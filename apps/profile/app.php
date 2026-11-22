@@ -23,11 +23,7 @@ $meta['title'] = 'Profile | Tesserarius';
 <div class="relative my-3 p-4 w-[92%] min-h-screen flex flex-col items-center gap-4 bg-blur rounded-xl z-[2]">
   <div class="relative p-4 w-full min-h-[35vh] flex flex-col md:flex-row items-center gap-4 bg-slate-500 rounded-xl z-[3]">
     <div class="relative my-auto w-[140px] md:w-[20%] aspect-square flex items-center justify-center z-[4]">
-      <?php if ($profilePic === "" || $profilePic === "empty"): ?>
-      <img src="<?= public_sls('/icon/person.svg') ?>" alt="<?= e($profileName) ?>" class="relative m-auto aspect-auto h-[80%] flex items-center justify-center bg-half-white object-cover rounded-md z-[4]">
-      <?php else: ?>
-      <img src="<?= public_sls('/profile/'. $profileTag .'/'. $profilePic) ?>" alt="<?= e($profileName) ?>" class="relative m-auto aspect-auto h-[80%] flex items-center justify-center bg-half-white object-cover rounded-md z-[4]">
-      <?php endif; ?>
+      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $profileTag .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto h-[80%] bg-[#ffffff80] object-cover rounded-md z-[4]">
     </div>
     <div class="relative my-auto p-4 w-full md:w-[50%] h-[80%] flex flex-col z-[4]">
       <h1 class="mt-auto w-full text-3xl font-bold"><?= e($profileName) ?></h1>
