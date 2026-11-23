@@ -13,6 +13,16 @@ save_prev_loc('/settings');
 if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["request"] ?? "") !== "") {
   $requests = trim((string) ($_POST["request"] ?? ""));
   $clicked = trim((string) ($_POST["submit"] ?? ""));
+  if ($requests === "profilepic") {
+    $upload = upload_image($_FILES["newprofilepic"] ?? [], "pfp/" . $profileTag);
+    if (!$upload["ok"]) {
+      msg_set($upload["error"] ?? "Invalid image uploaded");
+      redir_loc("/settings");
+    }
+    DB::query("UPDATE profile SET pic = ? WHERE profile_tag = ?", [$upload["filename"], $profileTag]);
+    msg_set("Profile picture changed!");
+    redir_loc("/settings");
+  }
   if ($requests === "desc" && $clicked === "Save") {
     $newProfileDesc = trim((string) ($_POST["desc"] ?? ""));
     if ($newProfileDesc === (string) $fetchProfile["profile_desc"]) {
@@ -20,7 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["request"] ?? "") !== "") {
       redir_loc("/settings");
     }
     DB::query("UPDATE profile SET profile_desc = ? WHERE profile_tag = ?", [$newProfileDesc, $profileTag]);
-    msg_set("Profile description changed");
+    msg_set("Profile description saved!");
     redir_loc("/settings");
   }
   if ($requests === "preferences") {
@@ -76,6 +86,7 @@ $profilePic = $fetchProfile["pic"];
 $profileName = $fetchProfile["profile_name"];
 $profileDesc = $fetchProfile["profile_desc"];
 $profileJoin = $fetchProfile["profile_join"];
+$profileJoin = reformat_date($profileJoin, "d-m-Y");
 $collection = json_decode((string) $fetchProfile["collection"], true) ?: [];
 $badges = json_decode((string) $fetchProfile["badges"], true) ?: [];
 $preferences = json_decode((string) $fetchProfile["preferences"], true) ?: [];
@@ -84,26 +95,29 @@ $themes = (string) ($preferences["themes"] ?? "0");
 $showcased = (string) ($preferences["showcased"] ?? "");
 $allowInvites = (bool) ($preferences["allow_invites"] ?? false);
 $applied = match ($themes) {
-  1 => ['bg' => 'bg-zinc-800', 'fg' => 'bg-amber-500', 'text' => 'text-zinc-200'],
-  2 => ['bg' => 'bg-emerald-400', 'fg' => 'bg-blue-500', 'text' => 'text-zinc-900'],
-  default => ['bg' => 'bg-zinc-950', 'text' => 'text-white'],
+  1 => ['bg' => 'bg-zinc-800', 'fg' => 'bg-amber-500', 'text' => 'text-zinc-200', 'fg-text' => 'text-zinc-900'],
+  2 => ['bg' => 'bg-emerald-400', 'fg' => 'bg-blue-500', 'text' => 'text-zinc-900', 'fg-text' => 'text-emerald-900'],
+  3 => ['bg' => 'bg-cyan-500', 'fg' => 'bg-emerald-700', 'text' => 'text-emerald-900', 'fg-text' => 'text-cyan-200'],
+  default => ['bg' => 'bg-zinc-500', 'fg' => 'bg-blue-500', 'text' => 'text-zinc-100', 'fg-text' => 'text-zinc-900'],
 };
 
 $meta['title'] = 'Settings | Tesserarius';
 ?>
 
 <?php components('nav', ['base_path' => $base_path, 'active' => 'settings']); ?>
-
 <dialog id="pfpDialog" class="absolute w-full min-h-screen hidden flex-col bg-default bg-blur z-50">
   <div class="relative mx-auto w-full max-w-[100vh] flex items-center bg-default border-x border-[rgb(65,59,78)] rounded-md shadow-md shadow-[#3d3d3db7] overflow-hidden" onclick="showElem('pfpDialog');">
     <h2 class="mr-auto p-3 text-xl font-bold">Change Profile Picture</h2>
     <p class="p-3 text-xl font-bold cursor-pointer hover:bg-red-500 hover:text-black">X</p>
   </div>
-  <form id="profilepic" class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] rounded-md shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post">
+  <form id="profilepic" class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] rounded-md shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <input class="hiddeninp" type="text" name="request" value="profilepic" hidden readonly>
     <div class="relative mx-auto mt-2 p-2 w-[95%] flex items-center justify-center bg-gray-500 rounded-md">
-      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $profileTag .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" id="preview" class="w-[75%] aspect-square bg-[#ffffff80] object-cover rounded-md">
+      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $profileTag .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" id="preview" class="relative w-[75%] aspect-square bg-[#ffffff80] object-cover rounded-md">    
+      <div class="absolute w-[calc(75%-8px)] aspect-square flex rounded-md overflow-hidden">
+        <input type="file" class="mt-auto p-2 w-full text-xs text-center text-black bg-[#ffffff80]" name="newprofilepic" accept="image/*" autocomplete="off" onchange="formLoadFile(event, 'preview')" required>
+      </div>
     </div>
     <div class="relative mx-auto pt-2 px-4 w-full flex">
       <input class="relative ml-auto py-[5px] px-4 min-w-[10vw] text-4 font-bold text-black bg-[rgb(232,213,4)] rounded-[5px] cursor-pointer" type="submit" name="submit" value="Save Changes">
