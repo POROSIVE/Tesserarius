@@ -184,8 +184,8 @@ function get_unix(?string $rawDate, bool $eod = false): int {
   ];
   foreach ($formats as $format => $isDateOnly) {
     $dt = \DateTimeImmutable::createFromFormat("!" . $format, $val, $utc);
-    if ($dt !== false & $dt->format($format) === $val) {
-      return ($isDateOnly && $endOfDayIfDateOnly ? $dt->setTime(23, 59, 59) : $dt)->getTimestamp();
+    if ($dt !== false && $dt->format($format) === $val) {
+      return ($isDateOnly && $eod ? $dt->setTime(23, 59, 59) : $dt)->getTimestamp();
     }
   }
   return strtotime($val) ?: 0;
@@ -368,7 +368,7 @@ final class SessionManager {
     session_regenerate_id(true);
     self::extendsSession((int) ($fetchCookieSession["id"]), $cookieToken, $unixExpires, (string) $fetchCookieSession["last_logged"], true);
     $_SESSION["profile_tag"] = (string) $fetchCookieUser["profile_tag"];
-    $_SESSION["profile_tag"] = $cookieToken;
+    $_SESSION["session_token"] = $cookieToken;
     $_SESSION["_session_verified_at"] = $unixNow;
     return (string) $_SESSION["profile_tag"];
   }
@@ -398,19 +398,47 @@ final class SessionManager {
       DB::query("UPDATE session_logs SET expiration_date = ?, last_logged = ? WHERE id = ?", [date("Y-m-d H:i:s", $unixExpires), $sqlNow, $sesslogId]);
     }
   }
+
+  public static function heartbeat(string $profileTag, string $token): void {
+    $unixNow = time();
+    $sqlNow = date("Y-m-d H:i:s", $unixNow);
+    $cooldown = self::HEARTBEAT_COOLDOWN;
+    DB::query("UPDATE session_logs SET last_logged = ? WHERE profile_tag = ? AND session_token = ? AND expiration_date > ? AND (last_logged IS NULL OR last_logged < ?)", [$sqlNow, $profile_tag, $token, $sqlNow, $cooldown]);
+  }
 }
 
-// temporary for test, made for the page requiring authenticated visitor
-// function auth_required(string $redirect = "auth/login"): string {
-//   if (!empty($_SESSION["profile_tag"])) {
-//     return (string) $_SESSION["profile_tag"];
-//   }
-//   $profile_tag = $_SESSION["profile_tag"];
-//   if ($profile_tag === null) {
-//     msg_set("login to access");
-//     redir_loc($redirect);
-//   }
-//   return $profile_tag;
-// }
-
+function upload_image(
+  array $fileData,
+  string $relativeTargetDir,
+  string $prefix = "",
+  int $maxbytes = 5242880,
+  array $allowedExts = ["jpg", "jpeg", "png", "webp", "gif"]
+): array {
+  if (($fileData["error"] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+    return ["ok" => false, "error" => "No file uploaded", "filename" => "empty", "debug" => null];
+  }
+  if (empty($fileData["name"]) || (int) ($fileData["size"] ?? 0) <= 0) {
+    return ["ok" => false, "error" => "No file uploaded", "filename" => "empty", "debug" => null];
+  }
+  if ((int) $fileData["size"] > $maxbytes) {
+    return ["ok" => false, "error" => "File exceeds maximum size limit", "filename" => "empty", "debug" => "size: ". $fileData["size"] ." Bytes"];
+  }
+  $fileName = basename((string) $fileData["name"]);
+  $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+  if (!in_array($extension, $allowedExts, true)) {
+    return ["ok" => false, "error" => "Only ". implode(", ", $allowedExts) ." formats allowed", "filename" => "empty", "debug" => e($extension)];
+  }
+  $absDir = __DIR__ . "/public/" . trim($relativeTargetDir, "/") . "/";
+  if (!is_dir($absDir)) {
+    mkdir($absDir, 0775, true);
+  }
+  $cleaned = preg_replace("/[^a-zA-Z0-9.]/", "", $fileName) ?: ("upload." . $extension);
+  $finalname = ($prefix !== "" ? $prefix . "_" : "") . strtotime(date("Y-m-d")) . "_" . bin2hex(random_bytes(8)) . "_" . $cleaned;
+  $targetPath = $absDir . $finalname;
+  if (!move_uploaded_file((string) $fileData["tmp_name"], $targetPath)) {
+    return ["ok" => false, "error" => "Failed to move uploaded image", "filename" => "empty", "debug" => "targetPath: ". $targetPath ." ;"];
+  }
+  chmod($targetPath, 0644);
+  return ["ok" => true, "error" => null, "filename" => $finalname, "debug" => null];
+}
 ?>
