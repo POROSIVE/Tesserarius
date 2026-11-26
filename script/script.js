@@ -44,3 +44,19 @@ function formLoad(ReqstData, ids) {
         }
     });
 }
+
+function copy(id) {
+    const copyText = document.getElementById(id);
+    if (!copyText) return;
+    let val = copyText.value || copyText.textContent || "";
+    if (val.startsWith("ID: ")) {
+        val = val.substring(4);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val);
+    } else {
+        copyText.select();
+        document.execCommand("copy");
+    }
+    alerter("Copied to clipboard");
+}

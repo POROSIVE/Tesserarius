@@ -38,28 +38,29 @@ $applied = match ($themes) {
   default => ['bg' => 'bg-blue-200', 'fg' => 'bg-blue-500', 'text' => 'text-zinc-900', 'fg-text' => 'text-zinc-100'],
 };
 
+$isOwningBadge = false;
+$ownedBadges = [];
 if ($private === false) {
-  $BadgeFetch = DB::query(
-    "SELECT * FROM badge_logs WHERE profile_tag = ? WHERE ownership_status = 'owned'", [$opened_id]
-  )->fetch_assoc();
-  if (!$BadgeFetch) {
-    $BadgeFetch = null;
-  }
-  foreach ($BadgeFetch as $badgeIds => $badgeVal) {
-    $UUID = $badgeVal["uuid"];
-    $fetchedBadgeData = DB::query(
-      "SELECT * FROM badges WHERE profile_tag = ? WHERE uuid = ?", [$UUID]
-    )->fetch_assoc();
-    if ($fetchedBadgeData) {
-      $ownedBadges[(string) $UUID] = [
-        "uuid"        => (string) $UUID,
-        "badge_name"  => (string) $fetchedBadgeData["badge_name"],
-        "badge_desc"  => (string) $fetchedBadgeData["badge_desc"],
-        "badge_tier"  => (string) $fetchedBadgeData["badge_tier"],
-        "badge_from"  => (string) $fetchedBadgeData["badge_from"],
-        "badge_date"  => (string) $fetchedBadgeData["badge_date"],
-        "badge_icon"  => (string) $fetchedBadgeData["badge_icon"],
-      ];
+  $BadgeFetch = DB::query("SELECT * FROM badge_logs WHERE profile_tag = ? AND ownership_status = 'owned'", [$opened_id])->fetch_all(MYSQLI_ASSOC);
+  if ($BadgeFetch) {
+    foreach ($BadgeFetch as $badgeVal) {
+      $id = $badgeVal["id"];
+      $obtained_date = $badgeVal["obtained_date"];
+      $fetchedBadgeData = DB::query(
+        "SELECT * FROM badges WHERE id = ?", [$id]
+      )->fetch_assoc();
+      if ($fetchedBadgeData) {
+        $ownedBadges[(string) $id] = [
+          "id"        => (string) $id,
+          "badge_name"  => (string) $fetchedBadgeData["badge_name"],
+          "badge_desc"  => (string) $fetchedBadgeData["badge_desc"],
+          "badge_tier"  => (string) $fetchedBadgeData["badge_tier"],
+          "badge_from"  => (string) $fetchedBadgeData["badge_from"],
+          "badge_icon"  => (string) $fetchedBadgeData["badge_icon"],
+          "obtained_date"  => (string) $obtained_date,
+        ];
+        $isOwningBadge = true;
+      }
     }
   }
 }
@@ -80,18 +81,18 @@ $meta['title'] = $profileName .' Profile | Tesserarius';
     </div>
     <div class="relative my-auto p-4 w-[30%] h-[80%] flex flex-col gap-2 z-[4]">
       <?php
-      if ($ownedBadges && !$private && $showcased !== ""):
+      if ($isOwningBadge && $showcased !== ""):
       ?>
       <div class="relative mx-auto w-[95%] py-3 px-4 flex gap-2 bg-default shadow-black border border-[rgb(65,59,78)] rounded-md hover:border-white overflow-hidden z-[5]">
         <div class="relative my-auto h-[8vh] aspect-square flex shrink-0">
-          <img src="<?= public_asset('/badge/' . $ownedBadges[$showcased]['badge_from'] . '/' . $ownedBadges[$showcased]['badge_icon']) ?>" alt="<?= e($ownedBadges[$showcased]['badge_name']) ?>" class="relative m-auto h-[80%] aspect-square object-contain rounded-[5px] z-[4]">
+          <img src="<?= public_sls('/badge/' . $ownedBadges[$showcased]['badge_from'] . '/' . $ownedBadges[$showcased]['badge_icon']) ?>" alt="<?= e($ownedBadges[$showcased]['badge_name']) ?>" class="relative m-auto h-[80%] aspect-square object-contain rounded-[5px] z-[4]">
         </div>
         <div class="my-auto flex flex-col">
           <h2 class="text-[15px] font-bold"><?= e($ownedBadges[$showcased]['badge_name']) ?></h2>
           <p class="text-[11px] text-[rgb(179,179,179)]"><?= e($ownedBadges[$showcased]['badge_desc']) ?></p>
           <p class="text-[11px] text-[rgb(179,179,179)]">obtained <?= e($ownedBadges[$showcased]['badge_date']) ?></p>
         </div>
-        <a href="<?= e($base_path) ?>/profile/<?= e([$opened_id]) ?>/badge?filter=one&target=<?= e($favbadge) ?>" class="link-cover">.</a>
+        <a href="<?= e($base_path) ?>/profile/<?= e([$opened_id]) ?>/badge?filter=one&target=<?= e($showcased) ?>" class="link-cover">.</a>
       </div>
       <?php endif;?>
     </div>
@@ -99,18 +100,18 @@ $meta['title'] = $profileName .' Profile | Tesserarius';
   <div class="relative p-2 w-full min-h-[40vh] flex flex-col lg:flex-row gap-2 <?= e($applied["bg"]) ?> rounded-md z-[2]">
     <div class="relative mx-auto px-2 py-4 w-full lg:w-[70vw] flex flex-col gap-2 z-[3]">
       <?php
-      if ($ownedBadges && !$private):
+      if ($isOwningBadge):
       ?>
       <div class="relative w-full flex <?= e($applied["fg"]) ?> rounded-t">
         <h2 class="mr-auto p-2 text-xl font-bold <?= e($applied["fg-text"]) ?>">Badge</h2>
       </div>
       <div class="relative w-full flex">
       <?php
-        foreach ($ownedBadges as $bId => $bValueue):
+        foreach ($ownedBadges as $bId => $bValue):
       ?>
         <div class="relative w-[10vh] h-[10vh] aspect-square z-[4] border border-[rgb(65,59,78)] rounded-[5px] p-1 bg-black/20">
-          <img src="<?= public_asset('/ab/' . $bValue['badgeRefs'] . '/' . $bValue['badgeIcon']) ?>" alt="<?= e($bValue['badgeName']) ?>" class="w-full h-full object-contain">
-          <a href="<?= e($base_path) ?>/profile/<?= e([$opened_id]) ?>/badge?filter=one&target=<?= e((string) $bId) ?>" class="link-cover hover:bg-white/20">.</a>
+          <img src="<?= public_sls('/ab/' . $bValue['badge_pack_id'] . '/' . $bValue['badge_icon']) ?>" alt="<?= e($bValue['badge_name']) ?>" class="w-full h-full object-contain">
+          <a href="<?= e($base_path) ?>/profile/<?= e([$opened_id]) ?>/badge?filter=one&target=<?= e((string) $bValue['badge_name']) ?>" class="link-cover hover:bg-white/20">.</a>
         </div>
       <?php
         endforeach;
