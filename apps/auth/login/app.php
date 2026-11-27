@@ -29,11 +29,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $profile_tag = (string) $fetch_user["profile_tag"];
   $previous_location = get_prev_loc("");
   if (!isset($_POST["session_persisted"])) {
-    $_SESSION["profile_tag"] = $profile_tag;
-    msg_set("Login SUCCESS");
-    redir_loc("/" . $previous_location);
+    $ipAddress = get_client_ip();
+    $clientOs = mb_substr(trim((string) ($_POST['os'] ?? 'Browser')), 0, 100);
+    $lastLog = date('d/m/Y H:i');
+    $result = SessionManager::createSession(
+      profile_tag: $profile_tag,
+      osid: e($clientOs),
+      clientType: "web",
+      ipAddress: $ipAddress,
+      ttl: SessionManager::SESSION_TTL,
+      setCookie: false
+    );
+    if ($result["ok"]) {
+      $_SESSION["profile_tag"] = $profile_tag;
+      msg_set("Login SUCCESS");
+      redir_loc("/" . $previous_location);
+    } else {
+      msg_set($result["error"]);
+      redir_loc("/" . $previous_location);
+    }
   }
-  $token = bin2hex(random_bytes(32));
   $ipAddress = get_client_ip();
   $clientOs = mb_substr(trim((string) ($_POST['os'] ?? 'Browser')), 0, 100);
   $lastLog = date('d/m/Y H:i');
@@ -46,11 +61,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     setCookie: true
   );
   if ($result["ok"]) {
-    $_SESSION["profile_tag"] = $profile_tag;
     msg_set("Login SUCCESS");
     redir_loc("/" . $previous_location);
   } else {
-    $_SESSION["profile_tag"] = $profile_tag;
     msg_set($result["error"]);
     redir_loc("/" . $previous_location);
   }

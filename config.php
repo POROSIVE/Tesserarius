@@ -38,6 +38,22 @@ if ($detectedBase !== "") {
   $base_path = ($script_path === "/" || $script_path === ".") ? "" : rtrim($script_path, "/");
 }
 
+// generate the id like supabase UUID
+function genId(): string {
+  $bytes = random_bytes(16);
+  $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+  $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+  $hex = bin2hex($bytes);
+  return sprintf(
+    '%s-%s-%s-%s-%s',
+    substr($hex, 0, 8),
+    substr($hex, 8, 4),
+    substr($hex, 12, 4),
+    substr($hex, 16, 4),
+    substr($hex, 20, 12)
+  );
+}
+
 // scoped database wrapper
 final class DB {
   private static ?\mysqli $conn = null;
@@ -287,10 +303,11 @@ final class SessionManager {
         $sqlNow,
       ]
     );
+    $_SESSION["profile_tag"] = $profile_tag;
+    $_SESSION["session_token"]        = $token;
+    $_SESSION["_session_verified_at"] = $unixNow;
     if ($setCookie) {
       self::setCookie($token, $unixExpires);
-      $_SESSION["session_token"]        = $token;
-      $_SESSION["_session_verified_at"] = $unixNow;
     }
     return ["ok" => true, "token" => $token, "expires_at" => $sqlExpires, "expires_unix" => $unixExpires, "error" => null];
   }

@@ -174,6 +174,9 @@ $meta['title'] = 'Settings | Tesserarius';
         <label>Reset Password</label>
         <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-default hover:text-[rgb(71,145,255)] hover:border-white border border-[#818181] rounded-md cursor-pointer" href="<?= e($base_path) ?>/auth/reset">Reset</a>
       </div>
+      <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-default hover:border-white border border-[#818181] rounded-md hover:text-red-500 cursor-pointer" href="<?= e($base_path) ?>/auth/logout">Log-Out</a>
+      </div>
     </div>
     <form id="preference" class="relative mt-3 mx-auto py-3 w-[95%] hidden flex-col gap-3 bg-default rounded-md" action="<?= e($base_path) ?>/settings" method="post">
       <?= csrf_field() ?>

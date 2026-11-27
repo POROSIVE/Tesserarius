@@ -85,12 +85,15 @@ if ($BadgeFetch) {
     }
   }
 }
-$loggedToken = (string) ($_COOKIE["session_token"] ?? "");
+$loggedToken = (string) ($_SESSION["session_token"] ?? "");
+if (!isset($_SESSION["session_token"])) {
+  $loggedToken = (string) ($_COOKIE["session_token"] ?? "");
+}
 $meta['title'] = 'Profile | Tesserarius';
 ?>
 <script>
 function loadSession(ReqstData) {
-    const form = document.forms.EDITSESSION;
+    const form = document.forms.SESSION;
     if (!form) return;
     const values = ReqstData.dataset;
     Object.keys(values).forEach((key) => {
@@ -112,27 +115,27 @@ if ($managerReady):
   <div class="relative p-2 w-full h-full flex flex-col gap-2">
   <?php if ($sessionFetch && !empty($sessionFetch)): ?>
     <?php foreach ($sessionFetch as $s): ?>
-    <?php $session_token = (string) $s['session_token']; ?>
+    <?php $fetchedSessionToken = (string) $s['session_token']; ?>
     <div class="relative mb-3 py-3 px-4 w-full flex flex-col bg-half-purple shadow-cgcc-white border border-[rgb(65,59,78)] rounded-[5px] gap-[5px] z-[4]">
-      <input type="text" class="py-[5px] w-full text-4 whitespace-nowrap bg-transparent border-none overflow-hidden text-white" id="<?= e($session_token) ?>" value="ID: <?= e($session_token) ?>" disabled>
+      <input type="text" class="py-[5px] w-full text-4 whitespace-nowrap bg-transparent border-none overflow-hidden text-white" id="<?= e($fetchedSessionToken) ?>" value="ID: <?= e($fetchedSessionToken) ?>" disabled>
       <div class="relative w-full flex flex-wrap items-center gap-[5px]">
-        <p class="relative px-1 py-2 w-full sm:w-[28%] text-[13px] whitespace-nowrap overflow-hidden">
+        <p class="relative px-1 py-2 w-full sm:w-[28%] text-xs whitespace-nowrap overflow-hidden">
           Address: <?= e($s['logged_address']) ?><span class="blur-censor">.</span>
         </p>
-        <p class="px-1 py-2 w-full sm:w-[25%] text-[13px] whitespace-nowrap overflow-hidden">Device: <?= e($s['osid']) ?></p>
-        <p class="px-1 py-2 w-full sm:w-[20%] text-[13px] whitespace-nowrap overflow-hidden">Expiry: <?= e($s['expiration_date']) ?></p>
-        <p class="px-1 py-2 w-full sm:w-[20%] text-[13px] whitespace-nowrap overflow-hidden">Last login: <?= e($s['last_logged']) ?></p>
-        <?php if ($session_token !== $loggedToken): ?>
+        <p class="px-1 py-2 w-full sm:w-[25%] text-xs whitespace-nowrap overflow-hidden">Device: <?= e($s['osid']) ?></p>
+        <p class="px-1 py-2 w-full sm:w-[20%] text-xs whitespace-nowrap overflow-hidden">Expiration: <?= e($s['expiration_date']) ?></p>
+        <p class="px-1 py-2 w-full sm:w-[20%] text-xs whitespace-nowrap overflow-hidden">Last login: <?= e($s['last_logged']) ?></p>
+        <?php if ($fetchedSessionToken !== $loggedToken): ?>
           <div class="ml-auto flex items-center gap-2">
-            <div class="relative p-[5px] w-[28px] h-[28px] flex cursor-pointer hover:bg-white/20 rounded" onclick="copy('<?= e($session_token) ?>');">
+            <div class="relative p-[5px] w-[28px] h-[28px] flex cursor-pointer hover:bg-white/20 rounded" onclick="copy('<?= e($fetchedSessionToken) ?>');">
               <img src="<?= public_sls('/icon/copy.svg') ?>" alt="Copy" class="w-full h-full object-contain">
             </div>
-            <div class="relative p-[5px] w-[28px] h-[28px] flex cursor-pointer hover:bg-red-500/40 rounded" onclick="showElem('deleteSession'); loadSession(this);" data-token="<?= e($session_token) ?>">
+            <div class="relative p-[5px] w-[28px] h-[28px] flex cursor-pointer hover:bg-red-500/40 rounded" onclick="showElem('deleteSession'); loadSession(this);" data-token="<?= e($fetchedSessionToken) ?>">
               <img src="<?= public_sls('/icon/trash-outline.svg') ?>" alt="Delete" class="w-full h-full object-contain">
             </div>
           </div>
         <?php else: ?>
-          <p class="px-1 py-2 ml-auto text-right text-[13px] text-[rgb(4,182,81)] font-bold">Currently Used</p>
+          <p class="px-1 py-2 ml-auto text-right text-xs text-[rgb(4,182,81)] font-bold">Currently Used</p>
         <?php endif; ?>
       </div>
     </div>
@@ -186,12 +189,11 @@ if ($managerReady):
       ?>
       <div class="relative mx-auto w-[95%] py-3 px-4 flex gap-2 bg-default shadow-black border border-[rgb(65,59,78)] rounded-md hover:border-white overflow-hidden z-[5]">
         <div class="my-auto flex flex-col">
-          <h2 class="text-sm">You can showcase one of your Badges here.</h2>
+          <h2 class="text-sm">You can showcase one of your Badges here. <?= genId() ?></h2>
         </div>
         <a href="<?= e($base_path) ?>/settings" class="link-cover">.</a>
       </div>
       <?php endif;?>
-      <a href="<?= e($base_path) ?>/auth/logout" class="py-3 px-4 mx-auto w-[95%] text-sm rounded-md bg-red-700 hover:bg-red-500">Logout</a>
     </div>
   </div>
   <div class="relative w-full min-h-[40vh] flex flex-col lg:flex-row gap-3 z-[2]">
