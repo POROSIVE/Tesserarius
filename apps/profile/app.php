@@ -170,30 +170,6 @@ if ($managerReady):
       <p class="relative mt-1 py-2 w-full min-h-[12vh] max-h-[20vh] text-sm text-inherit overflow-y-auto"><?= e($profileDesc) ?></p>
     </div>
     <div class="relative my-auto p-4 w-[30%] h-[80%] flex flex-col gap-2 z-[4]">
-      <?php
-      if ($isOwningBadge && $showcased !== ""):
-      ?>
-      <div class="relative mx-auto w-[95%] py-3 px-4 flex gap-2 bg-default shadow-black border border-[rgb(65,59,78)] rounded-md hover:border-white overflow-hidden z-[5]">
-        <div class="relative my-auto h-[8vh] aspect-square flex shrink-0">
-          <img src="<?= public_sls('/badge/' . $ownedBadges[$showcased]['badge_from'] . '/' . $ownedBadges[$showcased]['badge_icon']) ?>" alt="<?= e($ownedBadges[$showcased]['badge_name']) ?>" class="relative m-auto h-[80%] aspect-square object-contain rounded-[5px] z-[4]">
-        </div>
-        <div class="my-auto flex flex-col">
-          <h2 class="text-4 font-bold"><?= e($ownedBadges[$showcased]['badge_name']) ?></h2>
-          <p class="text-[11px] text-[rgb(179,179,179)]"><?= e($ownedBadges[$showcased]['badge_desc']) ?></p>
-          <p class="text-[11px] text-[rgb(179,179,179)]">obtained <?= e($ownedBadges[$showcased]['badge_date']) ?></p>
-        </div>
-        <a href="<?= e($base_path) ?>/profile/<?= e([$profileTag]) ?>/badge?filter=one&target=<?= e($showcased) ?>" class="link-cover">.</a>
-      </div>
-      <?php
-      elseif (!$isOwningBadge && $showcased === ""):
-      ?>
-      <div class="relative mx-auto w-[95%] py-3 px-4 flex gap-2 bg-default shadow-black border border-[rgb(65,59,78)] rounded-md hover:border-white overflow-hidden z-[5]">
-        <div class="my-auto flex flex-col">
-          <h2 class="text-sm">You can showcase one of your Badges here. <?= genId() ?></h2>
-        </div>
-        <a href="<?= e($base_path) ?>/settings" class="link-cover">.</a>
-      </div>
-      <?php endif;?>
     </div>
   </div>
   <div class="relative w-full min-h-[40vh] flex flex-col lg:flex-row gap-3 z-[2]">
@@ -221,6 +197,30 @@ if ($managerReady):
       ?>
     </div>
     <div class="relative mx-auto px-2 py-4 w-full lg:w-[30vw] flex flex-col gap-2 <?= e($applied["bg"]) ?> rounded-md z-[3]">
+      <?php
+      if ($isOwningBadge && $showcased !== ""):
+      ?>
+      <div class="relative mx-auto w-full py-3 px-4 flex gap-2 bg-default shadow-black border border-[rgb(65,59,78)] rounded-md hover:border-white overflow-hidden z-[5]">
+        <div class="relative my-auto h-[8vh] aspect-square flex shrink-0">
+          <img src="<?= public_sls('/badge/' . $ownedBadges[$showcased]['badge_from'] . '/' . $ownedBadges[$showcased]['badge_icon']) ?>" alt="<?= e($ownedBadges[$showcased]['badge_name']) ?>" class="relative m-auto h-[80%] aspect-square object-contain rounded-[5px] z-[4]">
+        </div>
+        <div class="my-auto flex flex-col">
+          <h2 class="text-4 font-bold"><?= e($ownedBadges[$showcased]['badge_name']) ?></h2>
+          <p class="text-[11px] text-[rgb(179,179,179)]"><?= e($ownedBadges[$showcased]['badge_desc']) ?></p>
+          <p class="text-[11px] text-[rgb(179,179,179)]">obtained <?= e($ownedBadges[$showcased]['badge_date']) ?></p>
+        </div>
+        <a href="<?= e($base_path) ?>/profile/<?= e([$profileTag]) ?>/badge?filter=one&target=<?= e($showcased) ?>" class="link-cover">.</a>
+      </div>
+      <?php
+      elseif (!$isOwningBadge && $showcased === ""):
+      ?>
+      <div class="relative mx-auto w-full py-3 px-4 flex gap-2 bg-default shadow-black border border-[rgb(65,59,78)] rounded-md hover:border-white overflow-hidden z-[5]">
+        <div class="my-auto flex flex-col">
+          <h2 class="text-sm">You can showcase one of your Badges here.</h2>
+        </div>
+        <a href="<?= e($base_path) ?>/settings" class="link-cover">.</a>
+      </div>
+      <?php endif;?>
       <div class="relative w-full flex <?= e($applied["fg"]) ?> rounded-t">
         <h2 class="mr-auto p-2 text-xl font-bold <?= e($applied["fg-text"]) ?>">Is <?= e($isOnline["is_online"] === true ? 'Online' : 'Offline') ?></h2>
       </div>

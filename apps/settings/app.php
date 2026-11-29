@@ -105,12 +105,13 @@ $meta['title'] = 'Settings | Tesserarius';
 ?>
 
 <?php components('nav', ['base_path' => $base_path, 'active' => 'settings']); ?>
-<dialog id="pfpDialog" class="absolute w-full min-h-screen hidden flex-col bg-default bg-blur z-50">
-  <div class="relative mx-auto w-full max-w-[100vh] flex items-center bg-default border-x border-[rgb(65,59,78)] rounded-md shadow-md shadow-[#3d3d3db7] overflow-hidden" onclick="showElem('pfpDialog');">
+<img src="<?= public_sls('/img/contoour5.png') ?>" alt="" class="fixed inset-0 w-[100vw] h-[100vh] object-cover invert opacity-[0.06] pointer-events-none z-[-1]">
+<dialog id="pfpDialog" class="absolute w-full min-h-screen hidden flex-col bg-transparent bg-blur z-50">
+  <div class="relative mx-auto w-full max-w-[100vh] flex items-center bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7] overflow-hidden" onclick="showElem('pfpDialog');">
     <h2 class="mr-auto p-3 text-xl font-bold">Change Profile Picture</h2>
     <p class="p-3 text-xl font-bold cursor-pointer hover:bg-red-500 hover:text-black">X</p>
   </div>
-  <form id="profilepic" class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] rounded-md shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post" enctype="multipart/form-data">
+  <form id="profilepic" class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <input class="hiddeninp" type="text" name="request" value="profilepic" hidden readonly>
     <div class="relative mx-auto mt-2 p-2 w-[95%] flex items-center justify-center bg-gray-500 rounded-md">
@@ -124,12 +125,12 @@ $meta['title'] = 'Settings | Tesserarius';
     </div>
   </form>
 </dialog>
-<dialog id="editDetail" class="absolute w-full min-h-screen hidden flex-col bg-default bg-blur z-50">
-  <div class="relative mx-auto w-full max-w-[100vh] flex items-center bg-default border-x border-[rgb(65,59,78)] rounded-md shadow-md shadow-[#3d3d3db7] overflow-hidden" onclick="showElem('editDetail');">
+<dialog id="editDetail" class="absolute w-full min-h-screen hidden flex-col bg-transparent bg-blur z-50">
+  <div class="relative mx-auto w-full max-w-[100vh] flex items-center bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7] overflow-hidden" onclick="showElem('editDetail');">
     <h2 class="mr-auto p-3 text-xl font-bold">Edit Profile Detail</h2>
     <p class="p-3 text-xl font-bold cursor-pointer hover:bg-red-500 hover:text-black">X</p>
   </div>
-  <form id="desc" class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] rounded-md shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post">
+  <form id="desc" class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post">
     <?= csrf_field() ?>
     <input class="hiddeninp" type="text" name="request" value="desc" hidden readonly>
     <div class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[35vh] flex flex-col md:flex-row items-center gap-4 bg-[var(--surface)] rounded-xl z-[3]">
@@ -147,8 +148,8 @@ $meta['title'] = 'Settings | Tesserarius';
     </div>
   </form>
 </dialog>
-<div class="relative mx-auto w-full min-h-screen flex flex-col bg-default bg-blur z-[15]">
-  <div id="settings" class="relative mx-auto my-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] rounded-xl shadow-md shadow-[#3d3d3db7]">
+<div class="relative mx-auto w-full min-h-screen flex flex-col z-[15]">
+  <div id="settings" class="relative mx-auto my-3 p-4 w-full frame max-w-[100vh] min-h-screen md:max-w-[60vw] portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default bg-blur border-x border-[rgb(65,59,78)] rounded-xl shadow-md shadow-[#3d3d3db7]">
     <div class="relative mt-2 w-full flex flex-col gap-3">
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Profile Picture</label>
