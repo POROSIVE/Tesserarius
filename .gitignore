@@ -2,7 +2,8 @@
 node_modules/
 package-lock.json
 # keep it clean
-public/
+public/pfp/
+public/badge/
 # Environment & Sensitive configs
 .env
 # OS / Editor junk

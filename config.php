@@ -288,7 +288,10 @@ final class SessionManager {
     }
     $token      = bin2hex(random_bytes(32));
     $unixNow    = time();
-    $unixExpires= $unixNow + $ttl;
+    $unixExpires= $unixNow + 86400;
+    if ($setCookie) {
+      $unixExpires= $unixNow + $ttl;
+    }
     $sqlNow     = date("Y-m-d H:i:s", $unixNow);
     $sqlExpires = date("Y-m-d H:i:s", $unixExpires);
     DB::query(
@@ -457,5 +460,21 @@ function upload_image(
   }
   chmod($targetPath, 0644);
   return ["ok" => true, "error" => null, "filename" => $finalname, "debug" => null];
+}
+
+function api_key_verify(int $ver = 1): array {
+  $apiKey = $_SERVER["HTTP_X_API_KEY"] ?? "";
+  if (!is_string($apiKey) || !str_contains($apiKey, ".")) {
+    http_response_code(401);
+    header("Content-Type: application/json; charset=utf-8");
+    exit(json_encode(["message" => "Invalid API key format"]));
+  }
+  [$keyId, $secret] = explode(".", $providedKey, 2);
+  $fetch = DB::query("SELECT orgs_id, hashed, scope FROM api WHERE expiration > UTC_TIMESTAMP() AND id = ?",[$keyId])->fetch_assoc();
+  if (!$fetch || !hash_equals((string) $row["hashed"], $secret)) {
+    http_response_code(401);
+    header("Content-Type: application/json; charset=utf-8");
+    exit(json_encode(["message" => "Invalid API key"]));
+  }
 }
 ?>

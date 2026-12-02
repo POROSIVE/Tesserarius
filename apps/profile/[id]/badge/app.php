@@ -23,12 +23,6 @@ if (!$fetchProfile) {
   msg_set("Cannot access profile data");
   redir_loc("/");
 }
-$isOnline = DB::query(
-  "SELECT EXISTS (SELECT 1 FROM session_logs WHERE profile_tag = ? AND expiration_date > UTC_TIMESTAMP() AND last_logged >= UTC_TIMESTAMP() - INTERVAL 120 SECOND) AS is_online", [$opened_id]
-)->fetch_assoc();
-if (!$isOnline) {
-  $isOnline = ["is_online" => false,];
-}
 $profilePic = $fetchProfile["pic"];
 $profileName = $fetchProfile["profile_name"];
 $profileDesc = $fetchProfile["profile_desc"];
@@ -181,6 +175,16 @@ if (isset($_GET["filter"])) {
           "badge_pack_id"  => (string) $packBadgeVal["badge_pack_id"],
           "obtained_date"  => (string) $BadgeFetch["obtained_date"],
         ];
+      } else {
+        $notOwnedBadges[(string) $badge_id] = [
+          "id"        => (string) $badge_id,
+          "badge_name"  => (string) $packBadgeVal["badge_name"],
+          "badge_desc"  => (string) $packBadgeVal["badge_desc"],
+          "badge_tier"  => (string) $packBadgeVal["badge_tier"],
+          "badge_from"  => (string) $packBadgeVal["badge_from"],
+          "badge_icon"  => (string) $packBadgeVal["badge_icon"],
+          "badge_pack_id"  => (string) $packBadgeVal["badge_pack_id"],
+        ];
       }
     }
   }
@@ -220,22 +224,22 @@ if ((isset($_GET["filter"]) && $_GET["filter"] === "one") === true):
 <div class="relative mx-auto pt-2 w-full h-full flex flex-col gap-2 z-[15]">
   <div class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[15vh] flex flex-col md:flex-row items-center gap-4 <?= e($applied["bg"]) ?> <?= e($applied["text"]) ?> rounded z-[3]">
     <div class="relative my-auto w-[80%] md:w-[10%] aspect-square flex items-center justify-center z-[4]">
-      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $opened_id .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto h-full bg-[#ffffff80] object-cover rounded-md z-[4]">
+      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $opened_id .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto h-full object-cover rounded-md z-[4]">
     </div>
     <div class="relative my-auto p-4 w-full h-[80%] flex flex-col text-inherit z-[4]">
       <h1  class="mt-auto w-full text-3xl font-bold text-center md:text-left text-inherit"><?= e($profileName) ?></h1>
     </div>
   </div>
   <div class="relative mx-auto w-full max-w-[100vh] flex flex-col gap-1 overflow-y-auto overflow-x-hidden bg-transparent z-[3]">
-    <div class="relative w-full h-min flex items-center justify-between <?= e($applied["fg"]) ?> <?= e($applied["fg-text"]) ?> rounded overflow-hidden z-[5]">
-      <h2 class="relative px-4 py-2 text-xl font-bold">From <?= e($BadgePackFetch["pack_name"]) ?> badge pack</h2>
-      <p class="relative px-4 py-2 text-xl font-bold">[click to open]</p>
+    <div class="relative w-full h-min flex items-center <?= e($applied["fg"]) ?> <?= e($applied["fg-text"]) ?> rounded overflow-hidden z-[5]">
+      <h2 class="relative px-4 py-2 text-xl font-bold text-inherit">From <?= e($BadgePackFetch["pack_name"]) ?> badge pack</h2>
+      <img src="<?= (e($applied["fg-text"]) !== 'text-[#000000]') ? public_sls('/icon/open-outline.svg') : public_sls('/icon/open-outline-black.svg') ?>" alt="open-outline" class="relative w-5 aspect-square object-cover">
       <a href="<?= e($base_path) ?>/profile/<?= e($opened_id) ?>/badge?filter=pack&target=<?= e((string) $BadgePackFetch['id']) ?>" class="link-cover hover:bg-white/20 z-[6]">.</a>
     </div>
   </div>
-  <div class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[15vh] flex flex-col md:flex-row items-center gap-4 <?= e($themesOption[$bValue["badge_tier"]]["bg"]) ?> <?= e($themesOption[$bValue["badge_tier"]]["text"]) ?> rounded z-[3]">
+  <div class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[15vh] flex flex-col md:flex-row items-center gap-4 <?= e($themesOption[$bValue["badge_tier"]]["bg"]) ?> <?= e($themesOption[$bValue["badge_tier"]]["text"]) ?> shadow-black border border-[rgb(65,59,78)] hover:border-white rounded z-[3]">
     <div class="relative my-auto w-[80%] md:w-[15%] aspect-square flex items-center justify-center z-[4]">
-        <img src="<?= public_sls('/badge/' . $bValue['badge_pack_id'] . '/' . $bValue['badge_icon']) ?>" alt="<?= e($bValue['badge_name']) ?>" class="relative m-auto aspect-auto h-full bg-[#ffffff80] object-cover rounded-md z-[4]">
+        <img src="<?= public_sls('/badge/' . $bValue['badge_pack_id'] . '/' . $bValue['badge_icon']) ?>" alt="<?= e($bValue['badge_name']) ?>" class="relative m-auto aspect-auto h-full object-cover rounded-md z-[4]">
     </div>
     <div class="relative my-auto p-4 w-full h-[80%] flex flex-col text-inherit z-[4]">
       <h1 class="mt-auto w-full text-3xl font-bold text-center md:text-left text-inherit"><?= e($bValue['badge_name']) ?></h1>
@@ -252,18 +256,37 @@ if ((isset($_GET["filter"]) && $_GET["filter"] === "pack") === true):
 <div class="relative mx-auto pt-2 w-full h-full flex flex-col gap-2 z-[15]">
   <div class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[15vh] flex flex-col md:flex-row items-center gap-4 <?= e($applied["bg"]) ?> <?= e($applied["text"]) ?> rounded z-[3]">
     <div class="relative my-auto w-[80%] md:w-[10%] aspect-square flex items-center justify-center z-[4]">
-      <img src="<?= ($BadgePackFetch["pack_icon"] !== '' && $BadgePackFetch["pack_icon"] !== 'empty') ? public_sls('/badge/pack/'. $BadgePackFetch["pack_icon"]) : public_sls('/icon/copy.svg') ?>" class="relative m-auto aspect-auto h-full bg-[#ffffff80] object-cover rounded-md z-[4]">
+      <img src="<?= ($BadgePackFetch["pack_icon"] !== '' && $BadgePackFetch["pack_icon"] !== 'empty') ? public_sls('/badge/pack/'. $BadgePackFetch["pack_icon"]) : public_sls('/icon/copy.svg') ?>" class="relative m-auto aspect-auto h-full object-cover rounded-md z-[4]">
     </div>
     <div class="relative my-auto p-4 w-full h-[80%] flex flex-col text-inherit z-[4]">
       <h1 class="mt-auto w-full text-3xl font-bold text-center md:text-left text-inherit"><?= e($BadgePackFetch["pack_name"]) ?></h1>
       <p class="mt-auto w-full text-lg text-gray-500 text-center md:text-left text-inherit"><?= e($BadgePackFetch["pack_desc"]) ?></p>
     </div>
   </div>
-  <div class="relative mx-auto w-full max-w-[100vh] min-h-[35vh] max-h-[50vh] flex flex-col gap-1 overflow-y-auto overflow-x-hidden bg-transparent z-[3]">
+  <div class="relative mx-auto w-full max-w-[100vh] min-h-[35vh] max-h-[50vh] flex flex-col gap-2 overflow-y-auto overflow-x-hidden bg-transparent z-[3]">
     <h2 class="px-4 py-2 w-full text-xl <?= e($applied["fg"]) ?> <?= e($applied["fg-text"]) ?> font-bold rounded"><?= e($BadgePackFetch["pack_name"]) ?> pack badges</h2>
     <?php
     if ($isOwningBadge):
       foreach ($ownedBadges as $bId => $bValue):
+    ?>
+    <div class="relative mx-auto px-4 py-2 w-full h-min flex items-center gap-3 <?= e($themesOption[$bValue["badge_tier"]]["bg"]) ?> <?= e($themesOption[$bValue["badge_tier"]]["text"]) ?> shadow-black border border-[rgb(65,59,78)] hover:border-white overflow-hidden z-[5]">
+      <div class="relative ml-auto w-[20%] md:w-[12%] aspect-square flex z-[4] rounded-md overflow-hidden">
+        <img src="<?= public_sls('/badge/' . $bValue['badge_pack_id'] . '/' . $bValue['badge_icon']) ?>" alt="<?= e($bValue['badge_name']) ?>" class="relative m-auto w-full md:w-[90%] aspect-square object-cover">
+      </div>
+      <div class="relative max-w-[80%] md:max-w-[86%] flex flex-col items-center">
+        <h2 class="relative w-[95%] text-lg font-bold text-nowrap overflow-hidden"><?= e($bValue['badge_name']) ?></h2>
+        <p class="relative w-[95%] text-sm text-gray-500 text-nowrap overflow-hidden"><?= e($bValue['badge_desc']) ?></p>
+        <p class="relative w-[95%] text-sm text-gray-500 text-nowrap overflow-hidden"><?= e($bValue['obtained_date']) ?></p>
+      </div>
+      <a href="<?= e($base_path) ?>/profile/<?= e($opened_id) ?>/badge?filter=one&target=<?= e((string) $bValue['id']) ?>" class="link-cover hover:bg-white/20">.</a>
+    </div>
+    <?php
+      endforeach;
+    endif;
+    ?>
+    <?php
+    if ($isOwningBadge):
+      foreach ($notOwnedBadges as $bId => $bValue):
     ?>
     <div class="relative mx-auto px-4 py-2 w-full h-min flex items-center gap-3 bg-default shadow-black border border-[rgb(65,59,78)] hover:border-white overflow-hidden z-[5]">
       <div class="relative ml-auto w-[20%] md:w-[12%] aspect-square flex z-[4] rounded-md overflow-hidden">
@@ -289,29 +312,32 @@ if ((isset($_GET["filter"]) && $_GET["filter"] === "one") === false && (isset($_
 <div class="relative mx-auto pt-2 w-full h-full flex flex-col gap-2 z-[15]">
   <div class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[15vh] flex flex-col md:flex-row items-center gap-4 <?= e($applied["bg"]) ?> <?= e($applied["text"]) ?> rounded z-[3]">
     <div class="relative my-auto w-[80%] md:w-[10%] aspect-square flex items-center justify-center z-[4]">
-      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $opened_id .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto h-full bg-[#ffffff80] object-cover rounded-md z-[4]">
+      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $opened_id .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto h-full object-cover rounded-md z-[4]">
     </div>
     <div class="relative my-auto p-4 w-full h-[80%] flex flex-col text-inherit z-[4]">
       <h1  class="mt-auto w-full text-3xl font-bold text-center md:text-left text-inherit"><?= e($profileName) ?></h1>
     </div>
   </div>
+  <div class="relative mx-auto w-full max-w-[100vh] flex flex-col gap-1 overflow-y-auto overflow-x-hidden bg-transparent z-[3]">
+    <div class="relative w-full h-min flex items-center justify-between <?= e($applied["fg"]) ?> <?= e($applied["fg-text"]) ?> rounded overflow-hidden z-[5]">
+      <h2 class="px-4 py-2 w-full text-xl <?= e($applied["fg"]) ?> <?= e($applied["fg-text"]) ?> font-bold rounded">Badges</h2>
+    </div>
+  </div>
   <div class="relative mx-auto w-full max-w-[100vh] min-h-[35vh] max-h-[50vh] flex flex-col gap-1 overflow-y-auto overflow-x-hidden bg-transparent z-[3]">
-    <h2 class="px-4 py-2 w-full text-xl <?= e($applied["fg"]) ?> <?= e($applied["fg-text"]) ?> font-bold rounded">Badges</h2>
     <?php
     if ($isOwningBadge):
       foreach ($ownedBadges as $bId => $bValue):
     ?>
-    <div class="relative mx-auto px-4 py-2 w-full h-min flex items-center gap-3 bg-default shadow-black border border-[rgb(65,59,78)] hover:border-white overflow-hidden z-[5]">
+    <div class="relative mx-auto px-4 py-2 w-full h-min flex items-center gap-3 <?= e($themesOption[$bValue["badge_tier"]]["bg"]) ?> <?= e($themesOption[$bValue["badge_tier"]]["text"]) ?> shadow-black border border-[rgb(65,59,78)] hover:border-white overflow-hidden z-[5]">
       <div class="relative ml-auto w-[20%] md:w-[12%] aspect-square flex z-[8] rounded-md overflow-hidden">
         <img src="<?= public_sls('/badge/' . $bValue['badge_pack_id'] . '/' . $bValue['badge_icon']) ?>" alt="<?= e($bValue['badge_name']) ?>" class="relative m-auto w-full md:w-[90%] aspect-square object-cover">
-        <a href="<?= e($base_path) ?>/profile/<?= e($opened_id) ?>/badge?filter=one&target=<?= e((string) $bValue['id']) ?>" class="link-cover hover:bg-white/20">.</a>
       </div>
       <div class="relative max-w-[80%] md:max-w-[86%] flex flex-col items-center">
         <h2 class="relative w-[95%] text-lg font-bold text-nowrap overflow-hidden"><?= e($bValue['badge_name']) ?></h2>
         <p class="relative w-[95%] text-sm text-gray-500 text-nowrap overflow-hidden"><?= e($bValue['badge_desc']) ?></p>
         <p class="relative w-[95%] text-sm text-gray-500 text-nowrap overflow-hidden"><?= e($bValue['obtained_date']) ?></p>
       </div>
-      <a href="<?= e($base_path) ?>/profile/<?= e($opened_id) ?>/badge?filter=pack&target=<?= e((string) $bValue['badge_pack_id']) ?>" class="link-cover hover:bg-white/20 z-[6]">.</a>
+      <a href="<?= e($base_path) ?>/profile/<?= e($opened_id) ?>/badge?filter=one&target=<?= e((string) $bValue['id']) ?>" class="link-cover hover:bg-white/20">.</a>
     </div>
     <?php
       endforeach;
