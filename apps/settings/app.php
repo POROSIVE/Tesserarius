@@ -247,12 +247,12 @@ $meta['title'] = 'Settings | Tesserarius';
     </div>
   </form>
 </dialog>
-<dialog id="badge" class="absolute w-full min-h-screen hidden flex-col bg-transparent bg-blur z-50">
-  <div class="relative mx-auto w-full max-w-[100vh] flex items-center bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7] overflow-hidden">
+<dialog id="badge" class="absolute w-full h-full hidden flex-col bg-transparent bg-blur z-50">
+  <div class="relative mx-auto w-full max-w-[100vh] h-min flex items-center bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7] overflow-hidden">
     <h2 class="mr-auto p-3 text-xl font-bold">Change Showcased Badge</h2>
     <p class="p-3 text-xl font-bold cursor-pointer hover:bg-red-500 hover:text-black" onclick="showElem('badge');">X</p>
   </div>
-  <form class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post">
+  <form class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] h-full portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post">
     <?= csrf_field() ?>
     <input class="hiddeninp" type="text" name="request" value="preferences" hidden readonly>
     <div class="relative mx-auto p-4 w-full max-w-[100vh] flex flex-col items-center gap-4 bg-[var(--surface)] rounded-xl z-[3]">
@@ -298,8 +298,8 @@ $meta['title'] = 'Settings | Tesserarius';
         </div>
         <div class="relative max-w-[60%] flex flex-col">
           <h2 class="relative max-w-[100%] text-lg font-bold text-nowrap overflow-hidden"><?= e($bValue['badge_name']) ?></h2>
-          <h2 class="relative max-w-[100%] text-sm text-gray-500 text-nowrap overflow-hidden"><?= e($bValue['badge_desc']) ?></h2>
-          <h2 class="relative max-w-[100%] text-sm text-gray-500 text-nowrap overflow-hidden"><?= e($bValue['obtained_date']) ?></h2>
+          <p class="relative max-w-[100%] text-sm text-gray-500 text-nowrap overflow-hidden"><?= e($bValue['badge_desc']) ?></p>
+          <p class="relative max-w-[100%] text-sm text-gray-500 text-nowrap overflow-hidden"><?= e($bValue['obtained_date']) ?></p>
         </div>
       </div>
       <?php
@@ -318,19 +318,19 @@ $meta['title'] = 'Settings | Tesserarius';
     </div>
   </form>
 </dialog>
-<dialog id="theme" class="absolute w-full min-h-screen hidden flex-col bg-transparent bg-blur z-50">
-  <div class="relative mx-auto w-full max-w-[100vh] flex items-center bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7] overflow-hidden">
+<dialog id="theme" class="absolute w-full h-full hidden flex-col bg-transparent bg-blur z-50">
+  <div class="relative mx-auto w-full max-w-[100vh] h-min flex items-center bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7] overflow-hidden">
     <h2 class="mr-auto p-3 text-xl font-bold">Change Profile Theme</h2>
     <p class="p-3 text-xl font-bold cursor-pointer hover:bg-red-500 hover:text-black" onclick="showElem('theme');">X</p>
   </div>
-  <form class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post">
+  <form class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] h-full portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7] overflow-y-auto" action="<?= e($base_path) ?>/settings" method="post">
     <?= csrf_field() ?>
     <input class="hiddeninp" type="text" name="request" value="preferences" hidden readonly>
-    <div id="bgDisplay" class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[35vh] flex flex-col md:flex-row items-center gap-4 <?= e($applied["bg"]) ?> <?= e($applied["text"]) ?> rounded-xl z-[3]">
+    <div id="bgDisplay" class="relative mx-auto p-4 w-full max-w-[100vh] md:min-h-[35vh] flex flex-col md:flex-row items-center gap-4 <?= e($applied["bg"]) ?> <?= e($applied["text"]) ?> rounded-xl z-[3]">
       <div class="relative my-auto w-[80%] md:w-[30%] aspect-square flex items-center justify-center z-[4]">
         <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $profileTag .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto h-[80%] bg-[#ffffff80] object-cover rounded-md z-[4]">
       </div>
-      <div class="relative my-auto p-4 w-full h-[80%] flex flex-col text-inherit z-[4]">
+      <div class="relative my-auto p-4 w-full h-min md:h-[80%] flex flex-col text-inherit z-[4]">
         <h1  class="mt-auto w-full text-3xl font-bold text-inherit"><?= e($profileName) ?></h1>
         <p class="text-sm text-inherit"><?= e($profileJoin) ?></p>
         <div type="text" class="inptxt mt-1 w-full min-h-[12vh] max-h-[20vh] text-sm text-inherit overflow-y-auto resize-none" id="desc" name="desc" autocomplete="off" placeholder="Input new desc here or leave empty" maxlength="500" required><?= e($profileDesc) ?></div>
