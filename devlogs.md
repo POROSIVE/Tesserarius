@@ -1,6 +1,12 @@
 # Devlogs
 start of the devlogs, all the things done within the first two day of working on this was debugging and fixing the component routing issue and making simple landing page taken from other projects of mine.
 
+## What's left to be done
+- [x] badges
+- [ ] working smtp
+- [ ] software listing
+- [ ] docs
+
 ## 10/11/26
 ### Implemented alerter
 Finally fully added alerter implementation converted from the cgcc project including adding the styling, I'll try to make improvement but I won't change things like this if it's already worked perfectly.
@@ -64,3 +70,7 @@ Also added an empty apps/auth/activate/app.php file (declare(strict_types=1);) a
 
 ### fixing another stupid typo/self-inflicted-bugs
 I can't believed that I forgot to use the encoded array and check if the registration actually worked, it does now tho some feature like emailing is still left to be figured out
+
+## 11/12/2026
+I cannot for the life of me getting the smtp to work again. 
+I messed up the config on my smtp host and now it never got to send the email anymore, I have ensured that everything I do is what it should be even going through lots of random forum but nothing does. By the end of the day what I did was just tweaking UI and making uncompleted reset page because I can't get the mail sent at all, there's no error either so I never find what I did wrong or if the PHPMailer is working at all.

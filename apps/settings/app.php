@@ -200,17 +200,17 @@ if ($BadgeFetch) {
   }
 }
 
-$meta['title'] = 'Settings | Tesserarius';
+$meta['title'] = 'Tesserarius / Settings';
 ?>
 
 <?php components('nav', ['base_path' => $base_path, 'active' => 'settings']); ?>
 <img src="<?= public_sls('/img/contoour5.png') ?>" alt="" class="fixed inset-0 w-[100vw] h-[100vh] object-cover invert opacity-[0.06] pointer-events-none z-[-1]">
-<dialog id="pfpDialog" class="absolute w-full min-h-screen hidden flex-col bg-transparent bg-blur z-50">
+<dialog id="pfpDialog" class="absolute w-full h-screen hidden flex-col bg-transparent bg-blur z-50">
   <div class="relative mx-auto w-full max-w-[100vh] flex items-center bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7] overflow-hidden">
     <h2 class="mr-auto p-3 text-xl font-bold">Change Profile Picture</h2>
     <p class="p-3 text-xl font-bold cursor-pointer hover:bg-red-500 hover:text-black" onclick="showElem('pfpDialog');">X</p>
   </div>
-  <form id="profilepic" class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post" enctype="multipart/form-data">
+  <form id="profilepic" class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <input class="hiddeninp" type="text" name="request" value="profilepic" hidden readonly>
     <div class="relative mx-auto mt-2 p-2 w-[95%] flex items-center justify-center bg-gray-500 rounded-md">
@@ -224,12 +224,12 @@ $meta['title'] = 'Settings | Tesserarius';
     </div>
   </form>
 </dialog>
-<dialog id="editDetail" class="absolute w-full min-h-screen hidden flex-col bg-transparent bg-blur z-50">
+<dialog id="editDetail" class="absolute w-full h-screen hidden flex-col bg-transparent bg-blur z-50">
   <div class="relative mx-auto w-full max-w-[100vh] flex items-center bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7] overflow-hidden">
     <h2 class="mr-auto p-3 text-xl font-bold">Edit Profile Detail</h2>
     <p class="p-3 text-xl font-bold cursor-pointer hover:bg-red-500 hover:text-black" onclick="showElem('editDetail');">X</p>
   </div>
-  <form id="desc" class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] min-h-screen portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post">
+  <form id="desc" class="relative mx-auto mb-3 p-4 w-full max-w-[100vh] h-full portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7]" action="<?= e($base_path) ?>/settings" method="post">
     <?= csrf_field() ?>
     <input class="hiddeninp" type="text" name="request" value="desc" hidden readonly>
     <div class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[35vh] flex flex-col md:flex-row items-center gap-4 bg-[var(--surface)] rounded-xl z-[3]">
@@ -247,7 +247,7 @@ $meta['title'] = 'Settings | Tesserarius';
     </div>
   </form>
 </dialog>
-<dialog id="badge" class="absolute w-full h-full hidden flex-col bg-transparent bg-blur z-50">
+<dialog id="badge" class="absolute w-full h-screen hidden flex-col bg-transparent bg-blur z-50">
   <div class="relative mx-auto w-full max-w-[100vh] h-min flex items-center bg-default border-x border-[rgb(65,59,78)] shadow-md shadow-[#3d3d3db7] overflow-hidden">
     <h2 class="mr-auto p-3 text-xl font-bold">Change Showcased Badge</h2>
     <p class="p-3 text-xl font-bold cursor-pointer hover:bg-red-500 hover:text-black" onclick="showElem('badge');">X</p>

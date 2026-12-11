@@ -6,9 +6,7 @@ require_once __DIR__ . "/../../../src/PHPMailer/Exception.php";
 require_once __DIR__ . "/../../../src/PHPMailer/PHPMailer.php";
 require_once __DIR__ . "/../../../src/PHPMailer/SMTP.php";
 
-if (isset($_SESSION["profile_tag"])) {
-  redir_loc("/");
-}
+if (SessionManager::webSessionVerify() !== null) return redir_loc("/");
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $email     = trim((string) ($_POST["email"] ?? ""));
   $username  = trim((string) ($_POST["username"] ?? ""));
@@ -25,8 +23,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     msg_set("Invalid email address");
     redir_loc("/auth/register");
   }
-  if (mb_strlen($password) < 8) {
-    msg_set("Password too short");
+  if (mb_strlen($password) < 8 || mb_strlen($password) > 255) {
+    msg_set("Password must between 8 to 255 characters");
     redir_loc("/auth/register");
   }
 
@@ -43,7 +41,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   }
 
   $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-  $newProfileTag = $username . bin2hex(random_bytes(8));
+  $newAccountId = genId();
+  $newProfileId = genId();
+  $newProfileTag = genId();
   $registeredDate = date("d-m-Y");
   $ownedSoftware = [];
   $ownedBadges = [];
@@ -63,10 +63,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $activationExpiration = $autoApprove ? null : date("Y-m-d H:i:s", time() + 3600);
   try {
     DB::beginTransaction();
-    DB::query("INSERT INTO account (profile_tag, username, password, email, approval_state, activation_token_hash, activation_expires) VALUES (?, ?, ?, ?, ?, ?, ?)", [$newProfileTag, $username, $hashedPassword, $email, $approvalState, $hashedActivationToken, $activationExpiration]);
+    DB::query("INSERT INTO account (id, profile_tag, username, password, email, approval_state, activation_token_hash, activation_expires) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [$newAccountId, $newProfileTag, $username, $hashedPassword, $email, $approvalState, $hashedActivationToken, $activationExpiration]);
     $account_id = DB::lastId();
-    DB::query("INSERT INTO profile (profile_tag, profile_name, profile_desc, profile_join, collection, badges, preferences) VALUES (?, ?, ?, NOW(), ?, ?, ?)", [$newProfileTag, $username, "", $eOwnSoft, $eOwnBadges, $ePref]);
-    if (!$autoApprove) {
+    DB::query("INSERT INTO profile (id, profile_tag, profile_name, profile_desc, profile_join, collection, badges, preferences) VALUES (?, ?, ?, ?, NOW(), ?, ?, ?)", [$newProfileId, $newProfileTag, $username, "", $eOwnSoft, $eOwnBadges, $ePref]);
+    if ($autoApprove === "false") {
       $isHTTPS = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") || ($_SERVER["SERVER_PORT"] ?? null) == 443 || (strtolower((string) ($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "")) === "https");
       $scheme = $isHTTPS ? "https" : "http";
       $host = $_SERVER["HTTPS_HOST"] ?? "localhost";
@@ -89,7 +89,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       $mail->send();
     }
     DB::commit();
-    if ($autoApprove) {
+    if ($autoApprove === "true") {
       msg_set("Account Registered! You Login immidiately");
     } else {
       msg_set("Account created! Please check the your email to activate it");
@@ -104,11 +104,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 $meta["body_class"] = "w-full h-screen flex flex-row bg-def-1 overflow-hidden";
-$meta["title"] = "Register | Tesserarius";
+$meta["title"] = "Tesserarius / Register";
 ?>
 <form class="m-auto px-6 py-3 min-w-[400px] w-[40vw] h-full portrait:h-max flex flex-col items-center justify-center gap-2 bg-slate-600 portrait:rounded-md z-[5]" action="<?= e($base_path) ?>/auth/register" method="post" onsubmit="return checkEmail()">
   <?= csrf_field() ?>
-  <h1 class="mx-auto text-center text-xl font-extrabold">REGISTER <?= $base_path; ?></h1>
+  <h1 class="mx-auto text-center text-xl font-extrabold">REGISTER</h1>
   
   <div class="mx-auto w-[88%] flex flex-col">
     <label for="email">Email</label>
@@ -127,7 +127,7 @@ $meta["title"] = "Register | Tesserarius";
   </div>
   <div class="mx-auto mt-2 w-[88%] flex flex-col gap-1">
     <p class="text-center">Already have an account? <a href="<?= e($base_path) ?>/auth/login" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="6">Login</a></p>
-    <p class="text-center">Having problem registering? <a href="<?= e($base_path) ?>/docs" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="7">Check documentation</a></p>
+    <p class="text-center">Having problem registering? <a href="https://github.com/POROSIVE/Tesserarius/blob/main/docs/main.md" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="7">Check documentation</a></p>
   </div>
 </form>
 <div class="relative hidden w-[60vw] h-full md:block text-transparent z-[5]">.</div>

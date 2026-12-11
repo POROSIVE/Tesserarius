@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 save_prev_loc('');
-$meta['title'] = 'Home / Tesserarius';
+$meta['title'] = 'Tesserarius / Home';
 ?>
 <div class="relative w-full min-h-screen flex flex-col lg:flex-row blurbg z-[2]">
     <div class="relative p-[15px] w-full lg:w-[40%] min-h-screen flex flex-col blurbg bg-[#05b8ff1e] z-[3]">
@@ -19,7 +19,7 @@ $meta['title'] = 'Home / Tesserarius';
             </div>
             <div class="relative py-[10px] px-[25px] flex flex-col">
                 <h2 class="text-[20px] font-bold">DOCS</h2>
-                <a href="<?= e($base_path) ?>/docs" class="link-cover hover:bg-white/25" tabindex="4">.</a>
+                <a href="https://github.com/POROSIVE/Tesserarius/blob/main/docs/main.md" class="link-cover hover:bg-white/25" tabindex="4">.</a>
             </div>
         </div>
         <div class="relative py-[15px] px-[25px] flex flex-col">

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-$meta['title'] = '404 Not Found | Tesserarius';
+$meta['title'] = 'Tesserarius / 404 Not Found';
 $meta['status'] = 404;
 ?>
 <section class="w-screen h-screen flex overflow-hidden">

@@ -214,7 +214,14 @@ if (isset($_GET["filter"])) {
   }
 }
 
-$meta["title"] ="Tesserarius / " . $profileName ." profile";
+$meta["title"] = "Tesserarius / " . $profileName ." badge";
+if ($isOwningBadge === true) {
+  if ($filter === "one") {
+    $meta["title"] = "Tesserarius / " . $profileName ." badge / ". $fetchedBadgeData["badge_name"];
+  } else if ($filter === "pack") {
+    $meta["title"] = "Tesserarius / " . $profileName ." badge / " . $BadgePackFetch["pack_name"];
+  }
+}
 ?>
 <?php components('nav', ['base_path' => $base_path, 'active' => '']); ?>
 <?php

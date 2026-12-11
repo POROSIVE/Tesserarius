@@ -20,32 +20,32 @@ PHP, MYSQL & Tailwind(with NodeJS)
 
 ### Setup (Assumed using XAMPP)
   1. Download the [project in zip file](https://github.com/Qwidio/Tesserarius/archive/refs/heads/main.zip) and extract, or Clone the repository:<br>
-     ```bash
-     git clone https://github.com/Qwidio/Tesserarius.git
-      ```
+```bash
+git clone https://github.com/Qwidio/Tesserarius.git
+```
  2. move the downloaded/extracted repository (foldered) to the public directory of the apache server (`htdocs/` in case of XAMPP)
  3. Ensure Apache `mod_rewrite` is enabled and `AllowOverride All` is set for the installed repo directory.
  4. Copy `.env.example` to `.env` and configure your MySQL credentials:
-      ```ini
-      DB_HOST = "localhost"
-      DB_USER = "root"
-      DB_PASS = ""
-      DB_NAME = "database_name"
-      # make sure to set this to false in production
-      AUTO_APPROVE_USERS="true"
-      # smtp config for the mailer
-      SMTP_HOST = "smtp.gmail.com"
-      SMTP_PORT = "587"
-      SMTP_USER = "your_email@gmail.com"
-      SMTP_PASS = "your_app_password"
-      SMTP_FROM = "your_email@gmail.com"
-      SMTP_FROM_NAME = "Tesserarius"
-      ```
+```ini
+DB_HOST = "localhost"
+DB_USER = "root"
+DB_PASS = ""
+DB_NAME = "database_name"
+# make sure to set this to false in production
+AUTO_APPROVE_USERS="true"
+# smtp config for the mailer
+SMTP_HOST = "smtp.smtp-host.com"
+SMTP_PORT = "587"
+SMTP_USER = "your_email@smtp-host.com"
+SMTP_PASS = "your_smtp_password"
+SMTP_FROM = "configured_sender@your_domain.com"
+SMTP_FROM_NAME = "configured_sender_name"
+```
  5. Install & run tailwind after clonning
-      ```bash
-      npm Install
-      npm run dev
-      ```
+```bash
+npm Install
+npm run dev
+```
 
 ## Credits
   [QED](https://github.com/Qwidio/QED) by [QWIDIO](https://github.com/Qwidio), the baseline that this project is built on<br>

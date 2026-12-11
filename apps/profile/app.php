@@ -119,7 +119,7 @@ $loggedToken = (string) ($_SESSION["session_token"] ?? "");
 if (!isset($_SESSION["session_token"])) {
   $loggedToken = (string) ($_COOKIE["session_token"] ?? "");
 }
-$meta['title'] = 'Profile | Tesserarius';
+$meta['title'] = 'Tesserarius / Profile';
 ?>
 <script>
 function loadSession(ReqstData) {

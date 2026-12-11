@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
-if (SessionManager::webSessionVerify() !== null) {
-  redir_loc("/");
-}
+if (SessionManager::webSessionVerify() !== null) return redir_loc("/");
 // It's better to be on the same page for login post type check
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $username = trim((string) ($_POST["username"] ?? ""));
@@ -70,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 $meta["body_class"] = "w-full h-screen flex flex-row bg-def-1 overflow-hidden";
-$meta["title"] = "Login | Tesserarius";
+$meta["title"] = "Tesserarius / Login";
 ?>
 <form class="m-auto px-6 py-3 min-w-[400px] w-[40vw] h-full portrait:h-max flex flex-col items-center justify-center gap-2 bg-slate-600 portrait:rounded-md z-[5]" action="<?= e($base_path) ?>/auth/login" method="post">
   <?= csrf_field() ?>
@@ -94,7 +92,7 @@ $meta["title"] = "Login | Tesserarius";
   </div>
   <div class="mx-auto mt-2 w-[88%] flex flex-col gap-1">
     <p class="text-center">Don't have an account? <a href="<?= e($base_path) ?>/auth/register" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="5">Register here</a></p>
-    <p class="text-center">Having problem logging in? <a href="<?= e($base_path) ?>/docs" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="6">Check documentation</a></p>
+    <p class="text-center">Having problem logging in? <a href="https://github.com/POROSIVE/Tesserarius/blob/main/docs/main.md" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="6">Check documentation</a></p>
   </div>
 </form>
 <div class="relative hidden w-[60vw] h-full md:block text-transparent z-[5]">.</div>

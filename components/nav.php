@@ -25,7 +25,7 @@ if (!in_array($activeSection, $noNav)):
     </div>
     <div class="relative px-2 py-2 flex flex-col items-center justify-center rounded-[5px] hover:bg-white/15">
       <h2 class="text-lg text-center font-bold <?= $activeSection === 'docs' ? 'text-[rgb(255,164,61)]' : 'text-white' ?>">docs</h2>
-      <a href="<?= e($base_path) ?>/docs" class="link-cover">.</a>
+      <a href="https://github.com/POROSIVE/Tesserarius/blob/main/docs/main.md" class="link-cover">.</a>
     </div>
   </div>
 <?php
@@ -68,7 +68,7 @@ if (!in_array($activeSection, $noNav)):
     </div>
     <div class="relative py-[10px] px-[25px] flex flex-col">
         <h2 class="text-[20px] font-bold <?= $activeSection === 'docs' ? 'text-[rgb(255,164,61)]' : 'text-white' ?>">DOCS</h2>
-        <a href="<?= e($base_path) ?>/docs" class="link-cover hover:bg-white/25" tabindex="4">.</a>
+        <a href="https://github.com/POROSIVE/Tesserarius/blob/main/docs/main.md" class="link-cover hover:bg-white/25" tabindex="4">.</a>
     </div>
   </div>
 <?php endif;?>
