@@ -67,35 +67,38 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   }
 }
 
-$meta["body_class"] = "w-full h-screen flex flex-row bg-def-1 overflow-hidden";
+$meta["body_class"] = "w-full h-screen flex item-center bg-def-1 overflow-hidden";
 $meta["title"] = "Tesserarius / Login";
 ?>
-<form class="m-auto px-6 py-3 min-w-[400px] w-[40vw] h-full portrait:h-max flex flex-col items-center justify-center gap-2 bg-slate-600 portrait:rounded-md z-[5]" action="<?= e($base_path) ?>/auth/login" method="post">
-  <?= csrf_field() ?>
-  <h1 class="mx-auto text-center text-xl font-extrabold">LOGIN</h1>
-  <input type="text" class="hiddeninp" id="os" name="os" autocomplete="off" tabindex="999" readonly>
-  
-  <div class="mx-auto w-[88%] flex flex-col">
-    <label for="username">Username</label>
-    <input type="text" class="inptxt border-b border-gray-400" id="username" name="username" placeholder="Account username..." minlength="3" autocomplete="off" tabindex="1" required>
-  </div>
-  <div class="mx-auto w-[88%] flex flex-col">
-    <label for="password">Password</label>
-    <input type="password" class="inptxt border-b border-gray-400" id="password" name="password" placeholder="Input the correct password..." minlength="8" autocomplete="off" tabindex="2" required>
-  </div>
-  <div class="mx-auto w-[88%] flex items-center gap-2">
-    <input type="checkbox" class="cursor-pointer" id="session_persisted" name="session_persisted" placeholder="Input the correct password..." autocomplete="off" tabindex="3">
-    <label for="session_persisted" class="cursor-pointer">Keep me signed in</label>
-  </div>
-  <div class="mx-auto w-[88%] flex flex-col">
-    <button type="submit" class="p-2 text-lg font-bold bg-yellow-500 hover:bg-yellow-400 rounded-md cursor-pointer" tabindex="4">LOGIN</button>
-  </div>
-  <div class="mx-auto mt-2 w-[88%] flex flex-col gap-1">
-    <p class="text-center">Don't have an account? <a href="<?= e($base_path) ?>/auth/register" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="5">Register here</a></p>
-    <p class="text-center">Having problem logging in? <a href="https://github.com/POROSIVE/Tesserarius/blob/main/docs/main.md" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="6">Check documentation</a></p>
-  </div>
-</form>
-<div class="relative hidden w-[60vw] h-full md:block text-transparent z-[5]">.</div>
+<img src="<?= public_sls('/img/contoour5.png') ?>" alt="" class="fixed inset-0 w-[100vw] h-[100vh] object-cover invert opacity-[0.06] pointer-events-none z-[-1]">
+<section class="relative mx-auto w-full h-full md:w-[75%] flex flex-col md:flex-row items-center justify-center overflow-x-hidden border-x border-solid border-x-(--borders)">
+  <form class="relative px-5 w-full h-full flex flex-col justify-center gap-3 text-base font-medium bg-blur z-10" action="<?= e($base_path) ?>/auth/login" method="post">
+    <?= csrf_field() ?>
+    <h1 class="mx-auto text-center text-xl font-extrabold">LOGIN</h1>
+    <input type="text" class="hiddeninp" id="os" name="os" autocomplete="off" tabindex="999" readonly>
+    
+    <div class="mx-auto w-[88%] flex flex-col">
+      <label for="username">Username</label>
+      <input type="text" class="inptxt border-b border-gray-400" id="username" name="username" placeholder="Account username..." minlength="3" autocomplete="off" tabindex="1" required>
+    </div>
+    <div class="mx-auto w-[88%] flex flex-col">
+      <label for="password">Password</label>
+      <input type="password" class="inptxt border-b border-gray-400" id="password" name="password" placeholder="Input the correct password..." minlength="8" autocomplete="off" tabindex="2" required>
+    </div>
+    <div class="mx-auto w-[88%] flex items-center gap-2">
+      <input type="checkbox" class="cursor-pointer" id="session_persisted" name="session_persisted" placeholder="Input the correct password..." autocomplete="off" tabindex="3">
+      <label for="session_persisted" class="cursor-pointer">Keep me signed in</label>
+    </div>
+    <div class="mx-auto w-[88%] flex flex-col">
+      <button type="submit" class="p-2 text-lg font-bold bg-yellow-500 hover:bg-yellow-400 rounded-md cursor-pointer" tabindex="4">LOGIN</button>
+    </div>
+    <div class="mx-auto mt-2 w-[88%] flex flex-col gap-1">
+      <p class="text-center">Don't have an account? <a href="<?= e($base_path) ?>/auth/register" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="5">Register here</a></p>
+      <p class="text-center">Having problem logging in? <a href="https://github.com/POROSIVE/Tesserarius/blob/main/docs/main.md" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="6">Check documentation</a></p>
+    </div>
+  </form>
+  <Image class="invert absolute inset-0 lg:relative my-auto w-full h-full bg-[image:var(--background)] overflow-hidden object-cover z-0" src="<?= public_sls('/img/contoour5.png') ?>" alt=""/>
+</section>
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {

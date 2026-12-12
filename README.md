@@ -32,7 +32,7 @@ DB_USER = "root"
 DB_PASS = ""
 DB_NAME = "database_name"
 # make sure to set this to false in production
-AUTO_APPROVE_USERS="true"
+DISABLE_SMTP="true"
 # smtp config for the mailer
 SMTP_HOST = "smtp.smtp-host.com"
 SMTP_PORT = "587"
