@@ -20,13 +20,157 @@ header("Referrer-Policy: strict-origin-when-cross-origin");
 function tsr_env(?string $key = null, mixed $default = null): mixed {
   static $env = null;
   if ($env == null) {
+    $env = [];
     $envFile = __DIR__ . "/.env";
-    $env = is_file($envFile) ? (parse_ini_file($envFile) ?: []) : [];
+    if (is_file($envFile)) {
+      $envLines = file($envFile, FILE_IGNORE_NEW_LINES || FILE_SKIP_EMPTY_LINES);
+      if (is_array($envLines)) {
+        foreach ($envLines as $line) {
+          $line = trim($line);
+          if ($line === "" || str_starts_with($line, "#") || str_starts_with($line, ";")) {
+            continue;
+          }
+          if (str_starts_with($line, "export ")) {
+            $line = trim(substr($line, 7));
+          }
+          $equalPos = strpos($line, "=");
+          if ($equalPos === false) {
+            continue;
+          }
+          $k = trim(substr($line, 0, $equalPos));
+          $v = trim(substr($line, $equalPos + 1));
+          if ($k === "") {
+            continue;
+          }
+          $lenV = strlen($v);
+          if ($lenV >= 2 && (($v[0] === '"' && $v[$lenV - 1] === '"') || ($v[0] === "'" && $v[$lenV - 1] === "'"))) {
+            $v = substr($v, 1, -1);
+          } else {
+            $hashPos = strpos($v, " #");
+            if ($hashPos !== false) {
+              $v = rtrim(substr($v, 0, $hashPos));
+            }
+          }
+          $env[$k] = $v;
+        }
+      }
+    }
   }
   if ($key == null) {
     return $env;
   }
   return $env[$key] ?? $default;
+}
+
+function env_bool(string $key, bool $default = false): bool {
+  $src = tsr_env($key, null);
+  if ($src === null) {
+    return $default;
+  }
+  if (is_bool($src)) {
+    return $src;
+  }
+  $val = strtolower(trim((string) $src));
+  if (in_array($src, ["1", "true", "yes", "on"], true)) {
+    return true;
+  }
+  if (in_array($src, ["0", "false", "no", "off", ""], true)) {
+    return false;
+  }
+  return $default;
+} 
+
+function smtp_enabled(): bool {
+  return !env_bool("DISABLE_STMP", true);
+}
+
+function tsr_send_mail(
+  string $toEmail,
+  string $toName,
+  string $subject,
+  string $htmlBody,
+  string $altBody = "",
+  bool $captureDebug = false
+): array {
+  require_once __DIR__ . "/src/PHPMailer/Exception.php";
+  require_once __DIR__ . "/src/PHPMailer/PHPMailer.php";
+  require_once __DIR__ . "/src/PHPMailer/SMTP.php";
+  $host     = trim((string) tsr_env("SMTP_HOST", ""));
+  $port     = (int) trim((string) tsr_env("SMTP_PORT", "587"));
+  $user     = trim((string) tsr_env("SMTP_USER", ""));
+  $pass     = trim((string) tsr_env("SMTP_PASS", ""));
+  $from     = trim((string) tsr_env("SMTP_FROM", $user));
+  $fromName = trim((string) tsr_env("SMTP_FROM_NAME", "Porosive"));
+  $encRaw   = strtolower(trim((string) tsr_env("SMTP_ENCRYPTION", "")));
+  $debugEnv = tsr_env_bool("SMTP_DEBUG", false);
+  $verifySSL = tsr_env_bool("SMTP_VERIFY_SSL", true);
+  if ($host === "" || $user === "" || $pass === "" || $from === "") {
+    return [
+      "ok"    => false,
+      "error" => "Incomplete SMTP configuration in .env (check SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_FROM).",
+      "debug" => "",
+    ];
+  }
+  if ($port <= 0) {
+    $port = 587;
+  }
+  $debugLines = [];
+  $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+  try {
+    $mail->isSMTP();
+    $mail->Host     = $host;
+    $mail->SMTPAuth = true;
+    $mail->Username = $user;
+    $mail->Password = $pass;
+    $mail->Port     = $port;
+    $mail->Timeout  = 15;
+    $mail->CharSet  = \PHPMailer\PHPMailer\PHPMailer::CHARSET_UTF8;
+    if ($encRaw === "smtps" || $encRaw === "ssl" || ($encRaw === "" && $port === 465)) {
+      $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+    } elseif ($encRaw === "none") {
+      $mail->SMTPSecure  = "";
+      $mail->SMTPAutoTLS = false;
+    } else {
+      $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+    }
+    if (!$verifySSL) {
+      $mail->SMTPOptions = [
+        "ssl" => [
+          "verify_peer"       => false,
+          "verify_peer_name"  => false,
+          "allow_self_signed" => true,
+        ],
+      ];
+    }
+    if ($captureDebug || $debugEnv) {
+      $mail->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
+      $mail->Debugoutput = static function (string $str, int $level) use (&$debugLines): void {
+        $debugLines[] = "[{$level}] " . trim($str);
+      };
+    }
+    
+    $mail->setFrom($from, $fromName);
+    $mail->addAddress($toEmail, $toName);
+    $mail->isHTML(true);
+    $mail->Subject = $subject;
+    $mail->Body    = $htmlBody;
+    $mail->AltBody = $altBody !== "" ? $altBody : strip_tags($htmlBody);
+    $mail->send();
+    $debugText = implode("
+", $debugLines);
+    if ($debugEnv && $debugText !== "") {
+      error_log("SMTP debug:
+" . $debugText);
+    }
+    return ["ok" => true, "error" => null, "debug" => $debugText];
+  } catch (\Throwable $e) {
+    $debugText = implode("
+", $debugLines);
+    $errMsg = $mail->ErrorInfo !== "" ? $mail->ErrorInfo : $e->getMessage();
+    error_log("SMTP send failed: " . $errMsg . ($debugText !== "" ? "
+" . $debugText : ""));
+    return ["ok" => false, "error" => $errMsg, "debug" => $debugText];
+  }
 }
 
 // auto detecting base path

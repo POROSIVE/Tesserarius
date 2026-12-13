@@ -1,11 +1,5 @@
 <?php
-declare(strict_types=1);
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception as MailException;
-require_once __DIR__ . "/../../../src/PHPMailer/Exception.php";
-require_once __DIR__ . "/../../../src/PHPMailer/PHPMailer.php";
-require_once __DIR__ . "/../../../src/PHPMailer/SMTP.php";
-
+declare(strict_types=1);  
 if (SessionManager::webSessionVerify() !== null) return redir_loc("/");
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $email     = trim((string) ($_POST["email"] ?? ""));
@@ -56,7 +50,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $eOwnSoft = json_encode($ownedSoftware, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
   $eOwnBadges = json_encode($ownedBadges, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
   $ePref = json_encode($preferences, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-  $autoApprove = strtolower((string) tsr_env("DISABLE_SMTP", "true")) !== "false";
+  $autoApprove = !smtp_enabled();
   $approvalState = $autoApprove ? "approved" : "pending";
   $activationToken = bin2hex(random_bytes(32));
   $hashedActivationToken = $autoApprove ? null : hash("sha256", $activationToken);
@@ -64,40 +58,36 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   try {
     DB::beginTransaction();
     DB::query("INSERT INTO account (id, profile_tag, username, password, email, approval_state, activation_token_hash, activation_expires) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [$newAccountId, $newProfileTag, $username, $hashedPassword, $email, $approvalState, $hashedActivationToken, $activationExpiration]);
-    $account_id = DB::lastId();
     DB::query("INSERT INTO profile (id, profile_tag, profile_name, profile_desc, profile_join, collection, badges, preferences) VALUES (?, ?, ?, ?, NOW(), ?, ?, ?)", [$newProfileId, $newProfileTag, $username, "", $eOwnSoft, $eOwnBadges, $ePref]);
-    if ($autoApprove === "false") {
+    if (!$autoApprove) {
       $isHTTPS = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") || ($_SERVER["SERVER_PORT"] ?? null) == 443 || (strtolower((string) ($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "")) === "https");
       $scheme = $isHTTPS ? "https" : "http";
       $host = $_SERVER["HTTPS_HOST"] ?? "localhost";
-      $activationUrl = $scheme . "://" . $host . $base_path . "/auth/activate?id=" . $account_id . "&token=" . urlencode($activationToken);
-      $mail = new PHPMailer(true);
-      $mail->isSMTP();
-      $mail->Host     = (string) tsr_env("SMTP_HOST", "smtp.example.com");
-      $mail->SMTPAuth = true;
-      $mail->Username = (string) tsr_env("SMTP_USER", "");
-      $mail->Password = (string) tsr_env("SMTP_PASS", "");
-      $mail->Port     = (string) tsr_env("SMTP_PORT", 587);
-      $mail->SMTPSecure = ($mail->Port === 465) ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
-      $mail->Charset  = "UTF-8";
-      $mail->setFrom((string) tsr_env("SMTP_FROM", (string) tsr_env("SMTP_USER", "")), (string) tsr_env("SMTP_FROM_NAME", ""));
-      $mail->addAddress($email, $username);
-      $mail->isHtml(true);
-      $mail->Subject  = "Activate your account Tesserarius Account"; 
-      $mail->Body     = "Hello <b>" . e($username) . "</b>,<br><br>Click the link below to activate your account (valid for 1 hour):<br><a href='" . e($activationUrl) . "'>Activate Account</a>";
-      $mail->AltBody  = "Hello " . $username . ",\n\nOpen this link to activate your account (valid for 1 hour):\n" . $activationUrl;
-      $mail->send();
+      $activationUrl = $scheme . "://" . $host . $base_path . "/auth/activate?id=" . urlencode($newAccountId) . "&token=" . urlencode($activationToken);
+      $Subject  = "Activate your account Tesserarius Account"; 
+      $htmlBody     = "Hello <b>" . e($username) . "</b>,<br><br>Click the link below to activate your account (valid for 1 hour):<br><a href='" . e($activationUrl) . "'>Activate Account</a>";
+      $AltBody  = "Hello " . $username . ",\n\nOpen this link to activate your account (valid for 1 hour):\n" . $activationUrl;
+      $mailResult = tsr_send_mail(
+        $email,
+        $username,
+        $subject,
+        $htmlBody,
+        $altBody
+      );
+      if (!$mailResult["ok"]) {
+        throw new \RuntimeException("SMTP failed: " . (string) $mailResult["error"]);
+      }
     }
     DB::commit();
-    if ($autoApprove === "true") {
-      msg_set("Account Registered! You Login immidiately");
+    if ($autoApprove) {
+      msg_set("Account Registered! You Login immediately");
     } else {
       msg_set("Account created! Please check the your email to activate it");
     }
     redir_loc("auth/login");
   } catch (\Throwable $e) {
     DB::rollback();
-    error_log("Error when registrating account: " . $e->getMessage());
+    error_log("Error when registering account: " . $e->getMessage());
     msg_set("Failed to register account");
     redir_loc("/auth/register");
   }

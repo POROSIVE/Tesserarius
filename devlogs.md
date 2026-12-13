@@ -3,7 +3,7 @@ start of the devlogs, all the things done within the first two day of working on
 
 ## What's left to be done
 - [x] badges
-- [ ] working smtp
+- [x] working smtp
 - [ ] software listing
 - [ ] docs
 
@@ -74,3 +74,7 @@ I can't believed that I forgot to use the encoded array and check if the registr
 ## 11/12/2026
 I cannot for the life of me getting the smtp to work again. 
 I messed up the config on my smtp host and now it never got to send the email anymore, I have ensured that everything I do is what it should be even going through lots of random forum but nothing does. By the end of the day what I did was just tweaking UI and making uncompleted reset page because I can't get the mail sent at all, there's no error either so I never find what I did wrong or if the PHPMailer is working at all.
+
+## 12/12/2026
+finally able to make the smtp work, I'm just making the env reader more complex for the sake of that I won't be the one that causing the issue but it seems that I've just need to whitelist my address again and it work.
+Now that it work again I also made the reusable sending mail function into the config file in the other part where I've been wanting to make forgot password and many auth related feature that never been able to be implemented because of these struggle.
