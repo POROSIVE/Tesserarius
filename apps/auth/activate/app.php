@@ -6,10 +6,10 @@ if ($id === "" || $token === "" || !preg_match("/^[a-zA-Z0-9-]+$/", $id)) {
   msg_set("Invalid activation link");
   redir_loc("/");
 }
-$tokenHash = hash("sha256", $token)
+$tokenHash = hash("sha256", $token);
 $user = DB::query(
     "SELECT id, approval_state, activation_expires FROM account WHERE id = ? AND activation_token_hash = ? LIMIT 1",
-    [(int) $id, $tokenHash]
+    [$id, $tokenHash]
 )->fetch_assoc();
 if (!$user) {
     msg_set("Account is already activated or token is invalid");

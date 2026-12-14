@@ -23,7 +23,7 @@ function tsr_env(?string $key = null, mixed $default = null): mixed {
     $env = [];
     $envFile = __DIR__ . "/.env";
     if (is_file($envFile)) {
-      $envLines = file($envFile, FILE_IGNORE_NEW_LINES || FILE_SKIP_EMPTY_LINES);
+      $envLines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
       if (is_array($envLines)) {
         foreach ($envLines as $line) {
           $line = trim($line);
@@ -71,17 +71,17 @@ function env_bool(string $key, bool $default = false): bool {
     return $src;
   }
   $val = strtolower(trim((string) $src));
-  if (in_array($src, ["1", "true", "yes", "on"], true)) {
+  if (in_array($val, ["1", "true", "yes", "on"], true)) {
     return true;
   }
-  if (in_array($src, ["0", "false", "no", "off", ""], true)) {
+  if (in_array($val, ["0", "false", "no", "off", ""], true)) {
     return false;
   }
   return $default;
 } 
 
 function smtp_enabled(): bool {
-  return !env_bool("DISABLE_STMP", true);
+  return !env_bool("DISABLE_SMTP", true);
 }
 
 function tsr_send_mail(
@@ -102,8 +102,8 @@ function tsr_send_mail(
   $from     = trim((string) tsr_env("SMTP_FROM", $user));
   $fromName = trim((string) tsr_env("SMTP_FROM_NAME", "Porosive"));
   $encRaw   = strtolower(trim((string) tsr_env("SMTP_ENCRYPTION", "")));
-  $debugEnv = tsr_env_bool("SMTP_DEBUG", false);
-  $verifySSL = tsr_env_bool("SMTP_VERIFY_SSL", true);
+  $debugEnv = env_bool("SMTP_DEBUG", false);
+  $verifySSL = env_bool("SMTP_VERIFY_SSL", true);
   if ($host === "" || $user === "" || $pass === "" || $from === "") {
     return [
       "ok"    => false,

@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     redir_loc("/auth/register");
   }
 
-  $fetch_existing = DB::query("SELECT username, email FROM account where username = ? OR email = ? LIMIT 1", [$username, $email])->fetch_assoc();
+  $fetch_existing = DB::query("SELECT username, email FROM account where (username = ? OR email = ?) AND approval_state = 'approved' LIMIT 1", [$username, $email])->fetch_assoc();
   if ($fetch_existing) {
     if ($fetch_existing["username"] === $username) {
       msg_set("Username taken");
@@ -59,14 +59,75 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     DB::beginTransaction();
     DB::query("INSERT INTO account (id, profile_tag, username, password, email, approval_state, activation_token_hash, activation_expires) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [$newAccountId, $newProfileTag, $username, $hashedPassword, $email, $approvalState, $hashedActivationToken, $activationExpiration]);
     DB::query("INSERT INTO profile (id, profile_tag, profile_name, profile_desc, profile_join, collection, badges, preferences) VALUES (?, ?, ?, ?, NOW(), ?, ?, ?)", [$newProfileId, $newProfileTag, $username, "", $eOwnSoft, $eOwnBadges, $ePref]);
-    if (!$autoApprove) {
-      $isHTTPS = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") || ($_SERVER["SERVER_PORT"] ?? null) == 443 || (strtolower((string) ($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "")) === "https");
-      $scheme = $isHTTPS ? "https" : "http";
-      $host = $_SERVER["HTTPS_HOST"] ?? "localhost";
-      $activationUrl = $scheme . "://" . $host . $base_path . "/auth/activate?id=" . urlencode($newAccountId) . "&token=" . urlencode($activationToken);
-      $Subject  = "Activate your account Tesserarius Account"; 
-      $htmlBody     = "Hello <b>" . e($username) . "</b>,<br><br>Click the link below to activate your account (valid for 1 hour):<br><a href='" . e($activationUrl) . "'>Activate Account</a>";
-      $AltBody  = "Hello " . $username . ",\n\nOpen this link to activate your account (valid for 1 hour):\n" . $activationUrl;
+    if (smtp_enabled()) {
+      $isHTTPS        = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") || ($_SERVER["SERVER_PORT"] ?? null) == 443 || (strtolower((string) ($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "")) === "https");
+      $scheme         = $isHTTPS ? "https" : "http";
+      $host           = $_SERVER["HTTP_HOST"] ?? "localhost";
+      $usernameHtml   = htmlspecialchars($username, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
+      $activationUrl  = $scheme . "://" . $host . $base_path . "/auth/activate?id=" . urlencode($newAccountId) . "&token=" . urlencode($activationToken);
+      $safeUrl        = e($activationUrl);
+      $subject        = "Activate your Tesserarius Account";
+      $htmlBody = <<<HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activate your Tesserarius Account</title>
+</head>
+<body style="margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f6;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="padding:40px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#16181f;border:1px solid #262934;border-top:3px solid #eab308;border-radius:10px;overflow:hidden;">
+          <tr>
+            <td style="padding:28px 32px 20px 32px;border-bottom:1px solid #262934;">
+              <div style="font-size:18px;font-weight:800;letter-spacing:3px;color:#ffffff;text-transform:uppercase;">
+                TESSERARIUS
+              </div>
+              <div style="margin-top:4px;font-size:11px;letter-spacing:1.5px;color:#9ca3af;text-transform:uppercase;">
+                Account Verification &middot; Porosive
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 12px 0;font-size:22px;font-weight:700;color:#ffffff;line-height:1.3;">
+                Activate your account
+              </h1>
+              <p style="margin:0 0 20px 0;font-size:15px;line-height:1.6;color:#d1d5db;">
+                Hi <strong style="color:#ffffff;">{$usernameHtml}</strong>, thanks alot for trying out Tesserarius. Confirm your email address below to unlock your account.
+              </p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:28px 0;">
+                <tr>
+                  <td align="center" bgcolor="#eab308" style="border-radius:6px;">
+                    <a href="{$safeUrl}" target="_blank" style="display:inline-block;padding:14px 28px;font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#0b0c10;text-decoration:none;border-radius:6px;">
+                      Activate Account
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 20px 0;font-size:13px;line-height:1.5;color:#9ca3af;">
+                This link will expire in <strong style="color:#f4f4f6;">1 hour</strong>. If the button doesn't work, copy and paste this URL into your browser:
+              </p>
+              <div style="padding:12px 14px;background-color:#0f1117;border:1px solid #262934;border-radius:6px;font-family:Consolas,'Courier New',monospace;font-size:12px;line-height:1.5;color:#eab308;word-break:break-all;">
+                {$safeUrl}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 32px;background-color:#11131a;border-top:1px solid #262934;font-size:12px;line-height:1.6;color:#6b7280;">
+              You received this email because an account was registered on Tesserarius with this address. If this wasn't you, you can ignore it.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+HTML;
+      $altBody  = "Hello " . $username . ",\n\nOpen this link to activate your account (valid for 1 hour):\n" . $activationUrl;
       $mailResult = tsr_send_mail(
         $email,
         $username,
@@ -80,7 +141,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
     DB::commit();
     if ($autoApprove) {
-      msg_set("Account Registered! You Login immediately");
+      msg_set("Account Registered! You can login immediately");
     } else {
       msg_set("Account created! Please check the your email to activate it");
     }
