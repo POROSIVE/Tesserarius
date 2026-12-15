@@ -3,11 +3,10 @@ declare(strict_types=1);
 save_prev_loc('/profile');
 $profileTag = SessionManager::auth_required();
 $managerReady = false;
-if (isset($_GET["session"])) {
-  if (($_GET["session"] !== null && $_GET["session"] === "1") || ($_GET["session"] !== null && $_GET["session"] === 1)) {
-    $sessionFetch = DB::query("SELECT * FROM session_logs WHERE profile_tag = ? ", [$profileTag])->fetch_all(MYSQLI_ASSOC);
-    $managerReady = true;
-  }
+$sessionFetch = [];
+if (isset($_GET["session"]) && (string) $_GET["session"] === "1") {
+  $sessionFetch = DB::query("SELECT * FROM session_logs WHERE profile_tag = ? ", [$profileTag])->fetch_all(MYSQLI_ASSOC);
+  $managerReady = true;
 }
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $action = $_POST["_action"] ?? "";
@@ -21,9 +20,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       msg_set("Cannot delete currently used session, please logout instead");
       redir_loc("/profile");
     }
-    $getSess = DB::query("DELETE FROM session_logs WHERE session_token = ? AND profile_tag = ?", [$tobedeleted, $profileTag]);
-      msg_set("Session deleted");
-      redir_loc("/profile");
+    DB::query("DELETE FROM session_logs WHERE session_token = ? AND profile_tag = ?", [$tobedeleted, $profileTag]);
+    msg_set("Session deleted");
+    redir_loc("/profile");
   }
 }
 
@@ -38,57 +37,16 @@ if (!$fetchProfile) {
 $isOnline = DB::query(
   "SELECT EXISTS (SELECT 1 FROM session_logs WHERE profile_tag = ? AND expiration_date > UTC_TIMESTAMP() AND last_logged >= UTC_TIMESTAMP() - INTERVAL 120 SECOND) AS is_online", [$profileTag]
 )->fetch_assoc();
-if (!$isOnline) {
-  $isOnline = ["is_online" => false,];
-}
+$isOnline = (bool) ($isOnline["is_online"] ?? false);
 $profilePic = $fetchProfile["pic"];
 $profileName = $fetchProfile["profile_name"];
 $profileDesc = $fetchProfile["profile_desc"];
-$profileJoin = $fetchProfile["profile_join"];
-$profileJoin = reformat_date($profileJoin, "d-m-Y");
+$profileJoin = reformat_date((string) ($fetchProfile["profile_join"] ?? ""), "d M Y");
 $preferences = json_decode((string) $fetchProfile["preferences"], true) ?: [];
 $private = (bool) ($preferences["private"] ?? false);
 $themes = (string) ($preferences["themes"] ?? "0");
 $showcased = (string) ($preferences["showcased"] ?? "");
 $allowInvites = (bool) ($preferences["allow_invites"] ?? false);
-$applied = match ((int) $themes) {
-  1 => [
-    'bg' => 'bg-[#bfdbfe]',
-    'fg' => 'bg-[#3b82f6]',
-    'text' => 'text-[#000000]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-  2 => [
-    'bg' => 'bg-[linear-gradient(to_bottom_right,rgba(255,0,0,0.4),rgba(56,50,61,0.507))]',
-    'fg' => 'bg-[#e21c5e]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-  3 => [
-    'bg' => 'bg-[linear-gradient(to_bottom_right,rgba(59,112,112,0.51),rgba(32,24,41,0.400))]',
-    'fg' => 'bg-[#07a3eb]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-  4 => [
-    'bg' => 'bg-[linear-gradient(to_bottom_left,rgba(255,251,0,0.267),rgba(50,57,61,0.507))]',
-    'fg' => 'bg-[#e8d504]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#000000]',
-  ],
-  5 => [
-    'bg' => 'bg-[#f5eed2]',
-    'fg' => 'bg-[#ece0bd]',
-    'text' => 'text-[#000000]',
-    'fg-text' => 'text-[#000000]',
-  ],
-  default => [
-    'bg' => 'bg-[linear-gradient(to_bottom,rgba(49,0,128,0.198),rgba(24,36,41,0.266))]',
-    'fg' => 'bg-[#6f52b1]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-};
 
 $isOwningBadge = false;
 $ownedBadges = [];
@@ -123,12 +81,12 @@ $meta['title'] = 'Tesserarius / Profile';
 ?>
 <script>
 function loadSession(ReqstData) {
-    const form = document.forms.SESSION;
-    if (!form) return;
-    const values = ReqstData.dataset;
-    Object.keys(values).forEach((key) => {
-        if (form[key]) form[key].value = values[key];
-    });
+  const form = document.forms.SESSION;
+  if (!form) return;
+  const values = ReqstData.dataset;
+  Object.keys(values).forEach((key) => {
+      if (form[key]) form[key].value = values[key];
+  });
 }
 </script>
 
@@ -138,7 +96,7 @@ function loadSession(ReqstData) {
 if ($managerReady):
 ?>
 <dialog id="session" class="fixed inset-0 w-full h-full flex flex-col bg-default z-[500]">
-  <div class="relative mx-auto w-full flex items-center bg-default border-b border-[rgb(65,59,78)] overflow-hidden" onclick="showElem('session');">
+  <div class="relative mx-auto w-full flex items-center bg-default border-b border-[var(--borders)] overflow-hidden" onclick="showElem('session');">
     <h2 class="mr-auto p-3 text-xl font-bold">Session Manager</h2>
     <p class="p-3 text-xl font-bold cursor-pointer hover:bg-red-500 hover:text-black">X</p>
   </div>
@@ -146,7 +104,7 @@ if ($managerReady):
   <?php if ($sessionFetch && !empty($sessionFetch)): ?>
     <?php foreach ($sessionFetch as $s): ?>
     <?php $fetchedSessionToken = (string) $s['session_token']; ?>
-    <div class="relative mb-3 py-3 px-4 w-full flex flex-col bg-half-purple shadow-cgcc-white border border-[rgb(65,59,78)] rounded-[5px] gap-[5px] z-[4]">
+    <div class="relative mb-3 py-3 px-4 w-full flex flex-col bg-half-purple shadow-cgcc-white border border-[var(--borders)] rounded-[5px] gap-[5px] z-[4]">
       <input type="text" class="py-[5px] w-full text-4 whitespace-nowrap bg-transparent border-none overflow-hidden text-white" id="<?= e($fetchedSessionToken) ?>" value="ID: <?= e($fetchedSessionToken) ?>" disabled>
       <div class="relative w-full flex flex-wrap items-center gap-[5px]">
         <p class="relative px-1 py-2 w-full sm:w-[28%] text-xs whitespace-nowrap overflow-hidden">
@@ -189,27 +147,27 @@ if ($managerReady):
   <button class="mt-1 py-2 w-full text-lg text-center text-black bg-white border border-[#818181] hover:border-white cursor-pointer rounded-sm" onclick="showElem('deleteSession')">NO</button>
 </dialog>
 <?php endif;?>
-<div class="relative my-3 p-4 w-[92%] min-h-screen flex flex-col items-center gap-4 bg-blur <?= e($applied["text"]) ?> z-[2]">
-  <div class="relative md:p-4 w-full md:min-h-[35vh] flex flex-col md:flex-row items-center gap-4 <?= e($applied["bg"]) ?> text-inherit rounded-xl z-[3]">
+<div data-theme="<?= e($themes) ?>" class="relative my-3 p-4 w-[92%] min-h-screen flex flex-col items-center gap-4 bg-blur text-[var(--text)] z-[2]">
+  <div class="relative md:p-4 w-full md:min-h-[35vh] flex flex-col md:flex-row items-center gap-4 bg-[var(--surface)] text-inherit rounded-xl z-[3]">
     <div class="relative mt-6 md:my-auto w-[80%] lg:w-[22%] md:w-[50%] flex items-center justify-center z-[4]">
-      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $profileTag .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto w-full md:w-[50%] bg-[#ffffff80] object-cover rounded-md z-[4]">
+      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $profileTag .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto w-full md:w-[50%] bg-[image:var(--profile-bg)] object-cover rounded-md z-[4]">
     </div>
     <div class="relative my-auto p-4 w-full md:w-[50%] h-[80%] flex flex-col text-inherit z-[4]">
       <h1 class="mt-auto w-full text-3xl font-bold text-inherit"><?= e($profileName) ?></h1>
       <p class="text-sm text-inherit"><?= e($profileJoin) ?></p>
       <p class="relative mt-1 py-2 w-full min-h-[12vh] max-h-[20vh] text-sm text-inherit overflow-y-auto"><?= e($profileDesc) ?></p>
     </div>
-    <div class="relative mt-auto w-full flex md:hidden <?= e($applied["fg"]) ?> rounded">
-      <h2 class="mr-auto p-2 text-xl font-bold <?= e($applied["fg-text"]) ?>">Is <?= e($isOnline["is_online"] === true ? 'Online' : 'Offline') ?></h2>
+    <div class="relative mt-auto w-full flex md:hidden bg-[var(--accent)] rounded">
+      <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]">Is <?= $isOnline ? 'Online' : 'Offline' ?></h2>
     </div>
   </div>
   <div class="relative w-full lg:min-h-[40vh] flex flex-col portrait:flex-col-reverse lg:flex-row gap-3 z-[2]">
-    <div class="relative mx-auto px-2 py-4 w-full lg:w-[70vw] flex flex-col gap-2 <?= e($applied["bg"]) ?> rounded-md z-[3]">
+    <div class="relative mx-auto px-2 py-4 w-full lg:w-[70vw] flex flex-col gap-2 bg-[var(--surface)] rounded-md z-[3]">
       <?php
       if ($isOwningBadge):
       ?>
-      <div class="relative w-full flex <?= e($applied["fg"]) ?> rounded-t">
-        <h2 class="mr-auto p-2 text-xl font-bold <?= e($applied["fg-text"]) ?>">Badge</h2>
+      <div class="relative w-full flex bg-[var(--accent)] rounded-t">
+        <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]">Badge</h2>
       </div>
       <div class="relative w-full flex">
       <?php
@@ -227,11 +185,11 @@ if ($managerReady):
       endif;
       ?>
     </div>
-    <div class="relative mx-auto px-2 py-4 w-full lg:w-[30vw] lg:max-w-[30%] flex flex-col gap-2 <?= e($applied["bg"]) ?> rounded-md z-[3]">
+    <div class="relative mx-auto px-2 py-4 w-full lg:w-[30vw] lg:max-w-[30%] flex flex-col gap-2 bg-[var(--surface)] rounded-md z-[3]">
       <?php
       if ($isOwningBadge && $showcased !== ""):
       ?>
-      <div class="relative mx-auto w-full py-3 px-4 flex gap-2 bg-default shadow-black border border-[rgb(65,59,78)] rounded-md hover:border-white overflow-hidden z-[5]">
+      <div class="relative mx-auto w-full py-3 px-4 flex gap-2 bg-default shadow-black border border-[var(--borders)] rounded-md hover:border-white overflow-hidden z-[5]">
         <div class="relative my-auto h-[8vh] aspect-square flex shrink-0">
           <img src="<?= public_sls('/badge/' . $ownedBadges[$showcased]['badge_from'] . '/' . $ownedBadges[$showcased]['badge_icon']) ?>" alt="<?= e($ownedBadges[$showcased]['badge_name']) ?>" class="relative m-auto h-[80%] aspect-square object-cover rounded-[5px] z-[4]">
         </div>
@@ -244,15 +202,15 @@ if ($managerReady):
       <?php
       elseif (!$isOwningBadge && $showcased === ""):
       ?>
-      <div class="relative mx-auto w-full py-3 px-4 flex gap-2 bg-default shadow-black border border-[rgb(65,59,78)] rounded-md hover:border-white overflow-hidden z-[5]">
+      <div class="relative mx-auto w-full py-3 px-4 flex gap-2 bg-default shadow-black border border-[var(--borders)] rounded-md hover:border-white overflow-hidden z-[5]">
         <div class="my-auto flex flex-col">
           <h2 class="text-sm">You can showcase one of your Badges here.</h2>
         </div>
         <a href="<?= e($base_path) ?>/settings" class="link-cover">.</a>
       </div>
       <?php endif;?>
-      <div class="relative w-full hidden md:flex <?= e($applied["fg"]) ?> rounded">
-        <h2 class="mr-auto p-2 text-xl font-bold <?= e($applied["fg-text"]) ?>">Is <?= e($isOnline["is_online"] === true ? 'Online' : 'Offline') ?></h2>
+      <div class="relative w-full hidden md:flex bg-[var(--accent)] rounded">
+        <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]">Is <?= $isOnline ? 'Online' : 'Offline' ?></h2>
       </div>
       <?php if ($managerReady): ?>
       <button class="py-3 px-4 mx-auto w-full text-sm rounded-md bg-default text-left" onclick="showElem('session')">Session Manager</button>

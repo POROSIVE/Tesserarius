@@ -4,7 +4,7 @@ $get_msg = msg_get();
 $body_class = $meta['body_class'] ?? 'w-full min-h-screen overflow-x-hidden';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="<?= e(get_user_theme()) ?>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

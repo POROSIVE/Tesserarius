@@ -156,19 +156,15 @@ function tsr_send_mail(
     $mail->Body    = $htmlBody;
     $mail->AltBody = $altBody !== "" ? $altBody : strip_tags($htmlBody);
     $mail->send();
-    $debugText = implode("
-", $debugLines);
+    $debugText = implode("\n", $debugLines);
     if ($debugEnv && $debugText !== "") {
-      error_log("SMTP debug:
-" . $debugText);
+      error_log("SMTP debug:\n" . $debugText);
     }
     return ["ok" => true, "error" => null, "debug" => $debugText];
   } catch (\Throwable $e) {
-    $debugText = implode("
-", $debugLines);
+    $debugText = implode("\n", $debugLines);
     $errMsg = $mail->ErrorInfo !== "" ? $mail->ErrorInfo : $e->getMessage();
-    error_log("SMTP send failed: " . $errMsg . ($debugText !== "" ? "
-" . $debugText : ""));
+    error_log("SMTP send failed: " . $errMsg . ($debugText !== "" ? "\n" . $debugText : ""));
     return ["ok" => false, "error" => $errMsg, "debug" => $debugText];
   }
 }
@@ -620,5 +616,21 @@ function api_key_verify(int $ver = 1): array {
     header("Content-Type: application/json; charset=utf-8");
     exit(json_encode(["message" => "Invalid API key"]));
   }
+}
+
+function get_user_theme(): string {
+  $tag = SessionManager::webSessionVerify();
+  if (!$tag) {
+    return "0";
+  }
+  if (isset($_SESSION["user_theme"]) && ($_SESSION["user_theme_tag"] ?? "") === $tag) {
+    return (string) $_SESSION["user_theme"];
+  }
+  $row = DB::query("SELECT preferences FROM profile WHERE profile_tag = ? LIMIT 1", [$tag])->fetch_assoc();
+  $prefs = $row ? (json_decode((string) ($row["preferences"] ?? ""), true) ?: []) : [];
+  $theme = (string) ($prefs["themes"] ?? "0");
+  $_SESSION["user_theme"] = $theme;
+  $_SESSION["user_theme_tag"] = $tag;
+  return $theme;
 }
 ?>
