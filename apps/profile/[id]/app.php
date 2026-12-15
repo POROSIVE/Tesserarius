@@ -29,45 +29,6 @@ $private = (bool) ($preferences["private"] ?? false);
 $themes = (string) ($preferences["themes"] ?? "0");
 $showcased = (string) ($preferences["showcased"] ?? "");
 $allowInvites = (bool) ($preferences["allow_invites"] ?? false);
-$applied = match ((int) $themes) {
-  1 => [
-    'bg' => 'bg-[#bfdbfe]',
-    'fg' => 'bg-[#3b82f6]',
-    'text' => 'text-[#000000]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-  2 => [
-    'bg' => 'bg-[linear-gradient(to_bottom_right,rgba(255,0,0,0.4),rgba(56,50,61,0.507))]',
-    'fg' => 'bg-[#e21c5e]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-  3 => [
-    'bg' => 'bg-[linear-gradient(to_bottom_right,rgba(59,112,112,0.51),rgba(32,24,41,0.400))]',
-    'fg' => 'bg-[#07a3eb]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-  4 => [
-    'bg' => 'bg-[linear-gradient(to_bottom_left,rgba(255,251,0,0.267),rgba(50,57,61,0.507))]',
-    'fg' => 'bg-[#e8d504]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#000000]',
-  ],
-  5 => [
-    'bg' => 'bg-[#f5eed2]',
-    'fg' => 'bg-[#ece0bd]',
-    'text' => 'text-[#000000]',
-    'fg-text' => 'text-[#000000]',
-  ],
-  default => [
-    'bg' => 'bg-[linear-gradient(to_bottom,rgba(49,0,128,0.198),rgba(24,36,41,0.266))]',
-    'fg' => 'bg-[#6f52b1]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-};
-
 $isOwningBadge = false;
 $ownedBadges = [];
 if ($private === false) {
@@ -101,27 +62,28 @@ $meta["title"] ="Tesserarius / " . $profileName ." profile";
 
 <?php components('nav', ['base_path' => $base_path, 'active' => '']); ?>
 <img src="<?= public_sls('/img/contoour5.png') ?>" alt="" class="fixed inset-0 w-[100vw] h-[100vh] object-cover invert opacity-[0.06] pointer-events-none z-[-1]">
-<div class="relative my-3 p-4 w-[92%] min-h-screen flex flex-col items-center gap-4 bg-blur <?= e($applied["text"]) ?> z-[2]">
-  <div class="relative md:p-4 w-full md:min-h-[35vh] flex flex-col md:flex-row items-center gap-4 <?= e($applied["bg"]) ?> text-inherit rounded-xl z-[3]">
-    <div class="relative mt-6 md:my-auto w-[80%] lg:w-[22%] md:w-[50%] flex items-center justify-center z-[4]">
-      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $opened_id .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto w-full md:w-[50%] bg-[#ffffff80] object-cover rounded-md z-[4]">
+<div data-theme="<?= e($themes) ?>" class="relative my-3 p-4 w-full lg:max-w-6xl flex flex-col items-center gap-4 bg-blur text-[var(--text)] z-[2]">
+  <div class="relative p-6 md:p-8 w-full flex flex-col md:flex-row items-center gap-4 bg-[var(--surface)] text-inherit border-2 border-solid border-[var(--borders)] rounded-xl z-[3]">
+    <div class="relative w-32 h-32 shrink-0 z-[4]">
+      <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $opened_id .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="w-full h-full bg-transparent border border-solid border-[var(--borders)] object-cover rounded-md z-[4]">
+      <span class="absolute -bottom-2 -right-2 size-4 border-2 rounded-full border-[var(--borders)] <?= $isOnline ? 'bg-green-500' : 'bg-gray-500' ?>"></span>
     </div>
-    <div class="relative my-auto p-4 w-full md:w-[50%] h-[80%] flex flex-col text-inherit z-[4]">
-      <h1 class="mt-auto w-full text-3xl font-bold text-inherit"><?= e($profileName) ?></h1>
-      <p class="text-sm text-inherit"><?= e($profileJoin) ?></p>
-      <p class="relative mt-1 py-2 w-full min-h-[12vh] max-h-[20vh] text-sm text-inherit overflow-y-auto"><?= e($profileDesc) ?></p>
+    <div class="relative mt-auto p-4 w-full md:w-[50%] flex flex-col text-inherit z-[4]">
+      <h1 class="w-full text-3xl font-bold text-inherit"><?= e($profileName) ?></h1>
+      <p class="text-sm text-[var(--muted)]"><?= e($profileJoin) ?></p>
+      <p class="relative mt-1 py-2 w-full max-w-2xl min-h-[12vh] max-h-[20vh] text-sm text-inherit whitespace-pre-line"><?= e($profileDesc) ?></p>
     </div>
-    <div class="relative mt-auto w-full flex md:hidden <?= e($applied["fg"]) ?> rounded">
-      <h2 class="mr-auto p-2 text-xl font-bold <?= e($applied["fg-text"]) ?>">Is <?= e($isOnline["is_online"] === true ? 'Online' : 'Offline') ?></h2>
+    <div class="relative mt-auto w-full flex md:hidden bg-[var(--accent)] rounded">
+      <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]">Is <?= $isOnline ? 'Online' : 'Offline' ?></h2>
     </div>
   </div>
-  <div class="relative w-full lg:min-h-[40vh] flex flex-col portrait:flex-col-reverse lg:flex-row gap-3 z-[2]">
-    <div class="relative mx-auto px-2 py-4 w-full lg:w-[70vw] flex flex-col gap-2 <?= e($applied["bg"]) ?> rounded-md z-[3]">
+  <div class="relative p-4 w-full lg:min-h-[40vh] flex flex-col portrait:flex-col-reverse lg:flex-row gap-4 bg-[var(--surface)] rounded z-[2]">
+    <div class="relative mx-auto w-full lg:w-[70vw] flex flex-col gap-2 rounded-l z-[3]">
       <?php
       if ($isOwningBadge):
       ?>
-      <div class="relative w-full flex <?= e($applied["fg"]) ?> rounded-t">
-        <h2 class="mr-auto p-2 text-xl font-bold <?= e($applied["fg-text"]) ?>">Badge</h2>
+      <div class="relative w-full flex bg-[var(--accent)] rounded-t">
+        <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]">Badge</h2>
       </div>
       <div class="relative w-full flex">
       <?php
@@ -139,11 +101,11 @@ $meta["title"] ="Tesserarius / " . $profileName ." profile";
       endif;
       ?>
     </div>
-    <div class="relative mx-auto px-2 py-4 w-full lg:w-[30vw] lg:max-w-[30%] flex flex-col gap-2 <?= e($applied["bg"]) ?> rounded-md z-[3]">
+    <div class="relative mx-auto w-full lg:w-[30vw] lg:max-w-[30%] flex flex-col gap-2 rounded-r z-[3]">
       <?php
       if ($isOwningBadge && $showcased !== ""):
       ?>
-      <div class="relative mx-auto w-full py-3 px-4 flex gap-2 bg-default shadow-black border border-[rgb(65,59,78)] rounded-md hover:border-white overflow-hidden z-[5]">
+      <div class="relative mx-auto w-full py-3 px-4 flex gap-2 bg-default shadow-black border border-[var(--borders)] rounded-md hover:border-white overflow-hidden z-[5]">
         <div class="relative my-auto h-[8vh] aspect-square flex shrink-0">
           <img src="<?= public_sls('/badge/' . $ownedBadges[$showcased]['badge_from'] . '/' . $ownedBadges[$showcased]['badge_icon']) ?>" alt="<?= e($ownedBadges[$showcased]['badge_name']) ?>" class="relative m-auto h-[80%] aspect-square object-cover rounded-[5px] z-[4]">
         </div>
@@ -154,8 +116,8 @@ $meta["title"] ="Tesserarius / " . $profileName ." profile";
         <a href="<?= e($base_path) ?>/profile/<?= e($opened_id) ?>/badge?filter=one&target=<?= e($showcased) ?>" class="link-cover">.</a>
       </div>
       <?php endif;?>
-      <div class="relative w-full hidden md:flex <?= e($applied["fg"]) ?> rounded">
-        <h2 class="mr-auto p-2 text-xl font-bold <?= e($applied["fg-text"]) ?>">Is <?= e($isOnline["is_online"] === true ? 'Online' : 'Offline') ?></h2>
+      <div class="relative w-full hidden md:flex bg-[var(--accent)] rounded">
+        <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]">Is <?= $isOnline ? 'Online' : 'Offline' ?></h2>
       </div>
     </div>
   </div>

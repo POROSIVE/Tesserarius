@@ -78,3 +78,7 @@ I messed up the config on my smtp host and now it never got to send the email an
 ## 12/12/2026
 finally able to make the smtp work, I'm just making the env reader more complex for the sake of that I won't be the one that causing the issue but it seems that I've just need to whitelist my address again and it work.
 Now that it work again I also made the reusable sending mail function into the config file in the other part where I've been wanting to make forgot password and many auth related feature that never been able to be implemented because of these struggle.
+
+## 14/12/2026
+Developing the theme system for whole site, at first tried to use javascript for making the other profile viewer theme visible while keeping the navbar and bg intact from it. Ditched them immediately because I realized I can do that without the script(and avoid the probably potential vulnerability).
+the settings theme edit part were also easily modified with just a few tweak and removing another bloat ifelse statement.    

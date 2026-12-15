@@ -206,7 +206,6 @@ $meta['title'] = 'Tesserarius / Settings';
 ?>
 
 <?php components('nav', ['base_path' => $base_path, 'active' => 'settings']); ?>
-<img src="<?= public_sls('/img/contoour5.png') ?>" alt="" class="fixed inset-0 w-[100vw] h-[100vh] object-cover invert opacity-[0.06] pointer-events-none z-[-1]">
 <dialog id="pfpDialog" class="absolute w-full h-screen hidden flex-col bg-transparent bg-blur z-50">
   <div class="relative mx-auto w-full max-w-[100vh] flex items-center bg-[var(--surface)] border-x border-[var(--borders)] shadow-md shadow-[#3d3d3db7] overflow-hidden">
     <h2 class="mr-auto p-3 text-xl font-bold">Change Profile Picture</h2>
@@ -346,7 +345,7 @@ $meta['title'] = 'Tesserarius / Settings';
       <?php
         foreach ($themesOption as $tid => $tValue):
       ?>
-      <div data-theme="<?= $tid ?>" class="relative mx-auto pl-4 w-full min-h-[10vh] flex items-center gap-3 bg-[image:var(--background)] bg-[var(--text)] border border-[var(--borders)] rounded-md hover:border-white overflow-hidden z-[5]">
+      <div data-theme="<?= $tid ?>" class="relative mx-auto pl-4 w-full min-h-[10vh] flex items-center gap-3 bg-[image:var(--background)] text-[var(--text)] border border-[var(--borders)] rounded-md hover:border-white overflow-hidden z-[5]">
         <input type="checkbox" name="themesCheckbox" id="themesCheckbox" value="<?= $tid ?>">
         <div class="relative w-full h-full flex flex-col text-inherit">
           <h2 class="relative px-3 w-full h-full text-xl font-bold flex items-center text-inherit">Theme <?= $tid ?> Preview</h2>
@@ -368,34 +367,34 @@ $meta['title'] = 'Tesserarius / Settings';
   </div>
 </dialog>
 <div data-theme="<?= e($themes) ?>" class="relative mx-auto w-full h-full flex flex-col text-[var(--text)] z-[15]">
-  <div id="settings" class="relative mx-auto my-3 p-4 w-full frame max-w-[100vh] h-[90vh] md:max-w-[60vw] portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-[var(--surface)] bg-blur border-x border-[var(--borders)] rounded-xl shadow-md shadow-[#3d3d3db7]">
+  <div class="relative mx-auto my-3 p-4 w-full max-w-[100vh] h-[90vh] md:max-w-[60vw] portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-[var(--surface)] bg-blur border-x border-[var(--borders)] rounded-xl shadow-md shadow-[#3d3d3db7]">
     <div class="relative mt-2 w-full flex flex-col gap-3">
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Profile Picture</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md cursor-pointer" onclick="showElem('pfpDialog');">Change</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('pfpDialog');">Change</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Profile Details</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md cursor-pointer" onclick="showElem('editDetail'); formLoad(this, 'descForm');" data-profiledesc="<?= e($profileDesc) ?>">Edit</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('editDetail'); formLoad(this, 'descForm');" data-profiledesc="<?= e($profileDesc) ?>">Edit</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Showcased Badge</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md cursor-pointer" onclick="showElem('badge');">Change</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('badge');">Change</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Themes</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md cursor-pointer" onclick="showElem('theme');">Change</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('theme');">Change</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Preferences</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md cursor-pointer" onclick="showElem('preference');">Open</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('preference');">Open</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Reset Password</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md cursor-pointer" href="<?= e($base_path) ?>/auth/reset">Reset</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" href="<?= e($base_path) ?>/auth/reset">Reset</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] hover:text-red-500 border border-[var(--borders)] rounded-md cursor-pointer" onclick="showElem('logout');">Log-Out</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border border-[var(--borders)] rounded-md hover:bg-red-500 hover:text-white cursor-pointer" onclick="showElem('logout');">Log-Out</a>
       </div>
     </div>
     <form id="preference" class="relative mt-3 mx-auto py-3 w-[95%] hidden flex-col gap-3 bg-[var(--accent)] rounded-md" action="<?= e($base_path) ?>/settings" method="post">
