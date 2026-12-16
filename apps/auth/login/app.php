@@ -30,12 +30,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $ipAddress = get_client_ip();
     $clientOs = mb_substr(trim((string) ($_POST['os'] ?? 'Browser')), 0, 100);
     $lastLog = date('d/m/Y H:i');
+    $singleDayTTL = 86400;
     $result = SessionManager::createSession(
       profile_tag: $profile_tag,
       osid: e($clientOs),
       clientType: "web",
       ipAddress: $ipAddress,
-      ttl: SessionManager::SESSION_TTL,
+      ttl: $singleDayTTL,
       setCookie: false
     );
     if ($result["ok"]) {
@@ -67,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   }
 }
 
-$meta["body_class"] = "w-full h-screen flex item-center bg-def-1 overflow-hidden";
+$meta["body_class"] = "w-full h-screen flex items-center overflow-hidden";
 $meta["title"] = "Tesserarius / Login";
 ?>
 <img src="<?= public_sls('/img/contoour5.png') ?>" alt="" class="fixed inset-0 w-[100vw] h-[100vh] object-cover invert opacity-[0.06] pointer-events-none z-[-1]">

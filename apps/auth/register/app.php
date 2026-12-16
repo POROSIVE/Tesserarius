@@ -154,7 +154,7 @@ HTML;
   }
 }
 
-$meta["body_class"] = "w-full h-screen flex item-center bg-def-1 overflow-hidden";
+$meta["body_class"] = "w-full h-screen flex items-center overflow-hidden";
 $meta["title"] = "Tesserarius / Register";
 ?>
 <img src="<?= public_sls('/img/contoour5.png') ?>" alt="" class="fixed inset-0 w-[100vw] h-[100vh] object-cover invert opacity-[0.06] pointer-events-none z-[-1]">

@@ -22,8 +22,7 @@ if (!$isOnline) {
 $profilePic = $fetchProfile["pic"];
 $profileName = $fetchProfile["profile_name"];
 $profileDesc = $fetchProfile["profile_desc"];
-$profileJoin = $fetchProfile["profile_join"];
-$profileJoin = reformat_date($profileJoin, "d-m-Y");
+$profileJoin = reformat_date((string) ($fetchProfile["profile_join"] ?? ""), "M d, Y");
 $preferences = json_decode((string) $fetchProfile["preferences"], true) ?: [];
 $private = (bool) ($preferences["private"] ?? false);
 $themes = (string) ($preferences["themes"] ?? "0");
@@ -63,7 +62,7 @@ $meta["title"] ="Tesserarius / " . $profileName ." profile";
 <?php components('nav', ['base_path' => $base_path, 'active' => '']); ?>
 <img src="<?= public_sls('/img/contoour5.png') ?>" alt="" class="fixed inset-0 w-[100vw] h-[100vh] object-cover invert opacity-[0.06] pointer-events-none z-[-1]">
 <div data-theme="<?= e($themes) ?>" class="relative my-3 p-4 w-full lg:max-w-6xl flex flex-col items-center gap-4 bg-blur text-[var(--text)] z-[2]">
-  <div class="relative p-6 md:p-8 w-full flex flex-col md:flex-row items-center gap-4 bg-[var(--surface)] text-inherit border-2 border-solid border-[var(--borders)] rounded-xl z-[3]">
+  <div class="relative p-4 md:p-8 w-full flex flex-col md:flex-row items-center gap-4 bg-[var(--surface)] text-inherit border-2 border-solid border-[var(--borders)] rounded-xl z-[3]">
     <div class="relative w-32 h-32 shrink-0 z-[4]">
       <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $opened_id .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="w-full h-full bg-transparent border border-solid border-[var(--borders)] object-cover rounded-md z-[4]">
       <span class="absolute -bottom-2 -right-2 size-4 border-2 rounded-full border-[var(--borders)] <?= $isOnline ? 'bg-green-500' : 'bg-gray-500' ?>"></span>
@@ -74,7 +73,7 @@ $meta["title"] ="Tesserarius / " . $profileName ." profile";
       <p class="relative mt-1 py-2 w-full max-w-2xl min-h-[12vh] max-h-[20vh] text-sm text-inherit whitespace-pre-line"><?= e($profileDesc) ?></p>
     </div>
     <div class="relative mt-auto w-full flex md:hidden bg-[var(--accent)] rounded">
-      <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]">Is <?= $isOnline ? 'Online' : 'Offline' ?></h2>
+      <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]"><?= $isOnline ? '● Online' : '○ Offline' ?></h2>
     </div>
   </div>
   <div class="relative p-4 w-full lg:min-h-[40vh] flex flex-col portrait:flex-col-reverse lg:flex-row gap-4 bg-[var(--surface)] rounded z-[2]">
@@ -117,7 +116,7 @@ $meta["title"] ="Tesserarius / " . $profileName ." profile";
       </div>
       <?php endif;?>
       <div class="relative w-full hidden md:flex bg-[var(--accent)] rounded">
-        <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]">Is <?= $isOnline ? 'Online' : 'Offline' ?></h2>
+        <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]"><?= $isOnline ? '● Online' : '○ Offline' ?></h2>
       </div>
     </div>
   </div>
