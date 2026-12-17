@@ -12,8 +12,8 @@ if (!in_array($activeSection, $noNav)):
   </div>
   <div class="relative w-[65%] flex flex-wrap items-center gap-[0.8vw] portrait:hidden">
     <div class="relative px-2 py-2 flex flex-col items-center justify-center rounded-[5px] hover:bg-[var(--surface)]">
-      <h2 class="text-lg text-center font-bold <?= $activeSection === 'library' ? 'text-[var(--accent)]' : 'text-[var(--text)]' ?>">Browse</h2>
-      <a href="<?= e($base_path) ?>/library" class="link-cover">.</a>
+      <h2 class="text-lg text-center font-bold <?= $activeSection === 'projects' ? 'text-[var(--accent)]' : 'text-[var(--text)]' ?>">Browse</h2>
+      <a href="<?= e($base_path) ?>/projects" class="link-cover">.</a>
     </div>
 <?php if ($authenticated !== null): ?>
     <div class="relative px-2 py-2 flex flex-col items-center justify-center rounded-[5px] hover:bg-[var(--surface)]">
@@ -51,8 +51,8 @@ if (!in_array($activeSection, $noNav)):
   </div>
   <div class="relative mb-auto py-2 px-6 flex flex-col">
     <div class="relative py-2 px-6 flex flex-col">
-        <h2 class="text-[20px] font-bold <?= $activeSection === 'library' ? 'text-[var(--accent)]' : 'text-[var(--text)]' ?>">BROWSE</h2>
-        <a href="<?= e($base_path) ?>/library" class="link-cover hover:bg-white/25" tabindex="1">.</a>
+        <h2 class="text-[20px] font-bold <?= $activeSection === 'projects' ? 'text-[var(--accent)]' : 'text-[var(--text)]' ?>">BROWSE</h2>
+        <a href="<?= e($base_path) ?>/projects" class="link-cover hover:bg-white/25" tabindex="1">.</a>
     </div>
     <div class="relative py-2 px-6 flex flex-col">
         <h2 class="text-[20px] font-bold <?= $activeSection === 'forum' ? 'text-[var(--accent)]' : 'text-[var(--text)]' ?>">FORUM</h2>

@@ -98,82 +98,7 @@ $private = (bool) ($preferences["private"] ?? false);
 $themes = (string) ($preferences["themes"] ?? "0");
 $showcased = (string) ($preferences["showcased"] ?? "");
 $allowInvites = (bool) ($preferences["allow_invites"] ?? false);
-// $applied = match ((int) $themes) {
-//   1 => [
-//     'bg' => 'bg-[#bfdbfe]',
-//     'fg' => 'bg-[#3b82f6]',
-//     'text' => 'text-[#000000]',
-//     'fg-text' => 'text-[#ffffff]',
-//   ],
-//   2 => [
-//     'bg' => 'bg-[linear-gradient(to_bottom_right,rgba(255,0,0,0.4),rgba(56,50,61,0.507))]',
-//     'fg' => 'bg-[#e21c5e]',
-//     'text' => 'text-[#ffffff]',
-//     'fg-text' => 'text-[#ffffff]',
-//   ],
-//   3 => [
-//     'bg' => 'bg-[linear-gradient(to_bottom_right,rgba(59,112,112,0.51),rgba(32,24,41,0.400))]',
-//     'fg' => 'bg-[#07a3eb]',
-//     'text' => 'text-[#ffffff]',
-//     'fg-text' => 'text-[#ffffff]',
-//   ],
-//   4 => [
-//     'bg' => 'bg-[linear-gradient(to_bottom_left,rgba(255,251,0,0.267),rgba(50,57,61,0.507))]',
-//     'fg' => 'bg-[#e8d504]',
-//     'text' => 'text-[#ffffff]',
-//     'fg-text' => 'text-[#000000]',
-//   ],
-//   5 => [
-//     'bg' => 'bg-[#f5eed2]',
-//     'fg' => 'bg-[#ece0bd]',
-//     'text' => 'text-[#000000]',
-//     'fg-text' => 'text-[#000000]',
-//   ],
-//   default => [
-//     'bg' => 'bg-[linear-gradient(to_bottom,rgba(49,0,128,0.198),rgba(24,36,41,0.266))]',
-//     'fg' => 'bg-[#6f52b1]',
-//     'text' => 'text-[#ffffff]',
-//     'fg-text' => 'text-[#ffffff]',
-//   ],
-// };
-$themesOption = [
-  0 => [
-    'bg' => 'bg-[linear-gradient(to_bottom,rgba(49,0,128,0.198),rgba(24,36,41,0.266))]',
-    'fg' => 'bg-[#6f52b1]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-  1 => [
-    'bg' => 'bg-[#bfdbfe]',
-    'fg' => 'bg-[#3b82f6]',
-    'text' => 'text-[#000000]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-  2 => [
-    'bg' => 'bg-[linear-gradient(to_bottom_right,rgba(255,0,0,0.4),rgba(56,50,61,0.507))]',
-    'fg' => 'bg-[#e21c5e]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-  3 => [
-    'bg' => 'bg-[linear-gradient(to_bottom_right,rgba(59,112,112,0.51),rgba(32,24,41,0.400))]',
-    'fg' => 'bg-[#07a3eb]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#ffffff]',
-  ],
-  4 => [
-    'bg' => 'bg-[linear-gradient(to_bottom_left,rgba(255,251,0,0.267),rgba(50,57,61,0.507))]',
-    'fg' => 'bg-[#e8d504]',
-    'text' => 'text-[#ffffff]',
-    'fg-text' => 'text-[#000000]',
-  ],
-  5 => [
-    'bg' => 'bg-[#f5eed2]',
-    'fg' => 'bg-[#ece0bd]',
-    'text' => 'text-[#000000]',
-    'fg-text' => 'text-[#000000]',
-  ],
-];
+$themesOption = ["0","1","2","3","4","5","6",];
 
 
 $isOwningBadge = false;
@@ -343,7 +268,7 @@ $meta['title'] = 'Tesserarius / Settings';
     </div>
     <div class="relative mx-auto p-4 w-full h-[50vh] flex flex-col gap-2 overflow-y-auto overflow-x-hidden bg-[var(--surface)] rounded-xl z-[3]">
       <?php
-        foreach ($themesOption as $tid => $tValue):
+        foreach ($themesOption as $tid):
       ?>
       <div data-theme="<?= $tid ?>" class="relative mx-auto pl-4 w-full min-h-[10vh] flex items-center gap-3 bg-[image:var(--background)] text-[var(--text)] border border-[var(--borders)] rounded-md hover:border-white overflow-hidden z-[5]">
         <input type="checkbox" name="themesCheckbox" id="themesCheckbox" value="<?= $tid ?>">
@@ -366,38 +291,38 @@ $meta['title'] = 'Tesserarius / Settings';
     <a class="relative px-4 py-1 min-w-[10vw] text-center bg-[var(--surface)] hover:text-[rgb(255,71,71)] hover:border-[rgb(255,71,71)] border border-[#818181] rounded-md cursor-pointer" href="<?= e($base_path) ?>/auth/logout">Confirm</a>
   </div>
 </dialog>
-<div data-theme="<?= e($themes) ?>" class="relative mx-auto w-full h-full flex flex-col text-[var(--text)] z-[15]">
+<div class="relative mx-auto w-full h-full flex flex-col text-[var(--text)] z-[15]">
   <div class="relative mx-auto my-3 p-4 w-full max-w-[100vh] h-[90vh] md:max-w-[60vw] portrait:max-w-[100vh] flex flex-col items-center gap-4 bg-[var(--surface)] bg-blur border-x border-[var(--borders)] rounded-xl shadow-md shadow-[#3d3d3db7]">
     <div class="relative mt-2 w-full flex flex-col gap-3">
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Profile Picture</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('pfpDialog');">Change</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('pfpDialog');">Change</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Profile Details</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('editDetail'); formLoad(this, 'descForm');" data-profiledesc="<?= e($profileDesc) ?>">Edit</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('editDetail'); formLoad(this, 'descForm');" data-profiledesc="<?= e($profileDesc) ?>">Edit</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Showcased Badge</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('badge');">Change</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('badge');">Change</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Themes</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('theme');">Change</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('theme');">Change</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Preferences</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('preference');">Open</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('preference');">Open</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Reset Password</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" href="<?= e($base_path) ?>/auth/reset">Reset</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" href="<?= e($base_path) ?>/auth/reset">Reset</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] border border-[var(--borders)] rounded-md hover:bg-red-500 hover:text-white cursor-pointer" onclick="showElem('logout');">Log-Out</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border border-[var(--borders)] rounded-md hover:bg-red-500 hover:text-white cursor-pointer" onclick="showElem('logout');">Log-Out</a>
       </div>
     </div>
-    <form id="preference" class="relative mt-3 mx-auto py-3 w-[95%] hidden flex-col gap-3 bg-[var(--accent)] rounded-md" action="<?= e($base_path) ?>/settings" method="post">
+    <form id="preference" class="relative mt-3 mx-auto py-3 w-[95%] hidden flex-col gap-3 bg-[var(--accent)] text-[var(--accent-text)] rounded-md" action="<?= e($base_path) ?>/settings" method="post">
       <?= csrf_field() ?>
       <input class="hiddeninp" type="text" name="request" value="preferences" hidden readonly>
       <div class="relative mx-auto pt-2 px-4 w-full flex justify-between gap-2">

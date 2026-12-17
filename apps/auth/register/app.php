@@ -79,7 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="padding:40px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#16181f;border:1px solid #262934;border-top:3px solid #eab308;border-radius:10px;overflow:hidden;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#16181f;border:1px solid #262934;border-top:3px solid #2ce053;border-radius:10px;overflow:hidden;">
           <tr>
             <td style="padding:28px 32px 20px 32px;border-bottom:1px solid #262934;">
               <div style="font-size:18px;font-weight:800;letter-spacing:3px;color:#ffffff;text-transform:uppercase;">
@@ -100,7 +100,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
               </p>
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:28px 0;">
                 <tr>
-                  <td align="center" bgcolor="#eab308" style="border-radius:6px;">
+                  <td align="center" bgcolor="#2ce053" style="border-radius:6px;">
                     <a href="{$safeUrl}" target="_blank" style="display:inline-block;padding:14px 28px;font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#0b0c10;text-decoration:none;border-radius:6px;">
                       Activate Account
                     </a>
@@ -110,7 +110,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
               <p style="margin:0 0 20px 0;font-size:13px;line-height:1.5;color:#9ca3af;">
                 This link will expire in <strong style="color:#f4f4f6;">1 hour</strong>. If the button doesn't work, copy and paste this URL into your browser:
               </p>
-              <div style="padding:12px 14px;background-color:#0f1117;border:1px solid #262934;border-radius:6px;font-family:Consolas,'Courier New',monospace;font-size:12px;line-height:1.5;color:#eab308;word-break:break-all;">
+              <div style="padding:12px 14px;background-color:#0f1117;border:1px solid #262934;border-radius:6px;font-family:Consolas,'Courier New',monospace;font-size:12px;line-height:1.5;color:#2ce053;word-break:break-all;">
                 {$safeUrl}
               </div>
             </td>

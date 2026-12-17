@@ -92,8 +92,8 @@ function loadSession(ReqstData) {
 
 <?php components('nav', ['base_path' => $base_path, 'active' => 'profile']); ?>
 <img src="<?= public_sls('/img/contoour5.png') ?>" alt="" class="fixed inset-0 w-[100vw] h-[100vh] object-cover invert opacity-[0.06] pointer-events-none z-[-1]">
-<div data-theme="<?= e($themes) ?>" class="relative my-3 p-4 w-full lg:max-w-6xl flex flex-col items-center gap-4 bg-blur text-[var(--text)] z-[2]">
-  <div class="relative p-4 md:p-8 w-full flex flex-col md:flex-row items-center gap-4 bg-[var(--surface)] text-inherit border-2 border-solid border-[var(--borders)] rounded-xl z-[3]">
+<div data-theme="<?= e($themes) ?>" class="relative my-4 w-full lg:max-w-6xl flex flex-col items-center gap-4 bg-[image:var(--profile-bg)] bg-blur text-[var(--text)] border-2 border-solid border-[var(--borders)] rounded-xl overflow-hidden z-[2]">
+  <div class="relative p-4 md:p-8 w-full lg:min-h-[20vh] flex flex-col md:flex-row items-center gap-4 text-inherit z-[3]">
     <div class="relative w-32 h-32 shrink-0 z-[4]">
       <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $profileTag .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="w-full h-full bg-transparent border border-solid border-[var(--borders)] object-cover rounded-md z-[4]">
       <span class="absolute -bottom-2 -right-2 size-4 border-2 rounded-full border-[var(--borders)] <?= $isOnline ? 'bg-green-500' : 'bg-gray-500' ?>"></span>
@@ -101,7 +101,7 @@ function loadSession(ReqstData) {
     <div class="relative mt-auto p-4 w-full md:w-[50%] flex flex-col text-inherit z-[4]">
       <h1 class="w-full text-3xl font-bold text-inherit"><?= e($profileName) ?></h1>
       <p class="text-sm text-[var(--muted)]"><?= e($profileJoin) ?></p>
-      <p class="relative mt-1 py-2 w-full max-w-2xl min-h-[12vh] max-h-[20vh] text-sm text-inherit whitespace-pre-line"><?= e($profileDesc) ?></p>
+      <p class="relative mt-1 py-2 w-full max-w-2xl max-h-[20vh] text-sm text-inherit whitespace-pre-line"><?= e($profileDesc) ?></p>
     </div>
     <div class="relative mt-auto w-full flex md:hidden bg-[var(--accent)] rounded">
       <h2 class="mr-auto p-2 text-xl font-bold text-[var(--accent-text)]"><?= $isOnline ? '● Online' : '○ Offline' ?></h2>

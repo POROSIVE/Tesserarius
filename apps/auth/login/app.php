@@ -94,8 +94,8 @@ $meta["title"] = "Tesserarius / Login";
       <button type="submit" class="p-2 text-lg font-bold bg-yellow-500 hover:bg-yellow-400 rounded-md cursor-pointer" tabindex="4">LOGIN</button>
     </div>
     <div class="mx-auto mt-2 w-[88%] flex flex-col gap-1">
-      <p class="text-center">Don't have an account? <a href="<?= e($base_path) ?>/auth/register" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="5">Register here</a></p>
-      <p class="text-center">Having problem logging in? <a href="https://github.com/POROSIVE/Tesserarius/blob/main/docs/main.md" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="6">Check documentation</a></p>
+      <div class="w-full flex justify-between"><a href="<?= e($base_path) ?>/auth/register" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="5">Sign Up</a><a href="<?= e($base_path) ?>/auth/forgot" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="5">Forgot Password?</a></div>
+      <p>Having problem logging in? <a href="https://github.com/POROSIVE/Tesserarius/blob/main/docs/main.md" class="text-[var(--accent)] hover:text-[var(--text)] underline" tabindex="6">Check documentation</a></p>
     </div>
   </form>
   <Image class="invert absolute inset-0 lg:relative my-auto w-full h-full bg-[image:var(--background)] overflow-hidden object-cover z-0" src="<?= public_sls('/img/contoour5.png') ?>" alt=""/>
