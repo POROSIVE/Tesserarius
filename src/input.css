@@ -14,7 +14,8 @@
       scrollbar-color: #7a7a7a #4b4b4b;
   }
   :root, [data-theme="0"] {
-    --background: linear-gradient(to bottom, #172432, #202928);
+    --background: linear-gradient(to bottom, #243142, #202927);
+    --card-bg: linear-gradient(to bottom right, #213a39, #243031);
     --profile-bg: linear-gradient(to bottom, rgba(69, 154, 119, 0.22), rgba(23, 36, 50, 0.45));
     --nav: rgba(23, 36, 50, 0.88);
     --surface: #272c32;
@@ -23,11 +24,12 @@
     --muted: #b4b0a6;
     --accent: #2ce053;
     --accent-text: #1d1d1d;
-    --bg-accent: #318c7d;
+    --bg-accent: #18da90;
   }
 
   [data-theme="1"] {
     --background: linear-gradient(to bottom, rgb(23, 25, 26), rgb(44, 42, 51));
+    --card-bg: linear-gradient(to bottom left, rgb(23, 25, 26), rgb(44, 42, 51));
     --profile-bg: linear-gradient(to bottom, rgba(49, 0, 128, 0.22), rgba(24, 36, 41, 0.45));
     --nav: rgba(24, 24, 30, 0.85);
     --surface: #27272a;
@@ -41,6 +43,7 @@
 
   [data-theme="2"] {
     --background: linear-gradient(to bottom right, #1f1419, #38323d);
+    --card-bg: linear-gradient(to bottom left, #1f1419, #38323d);
     --profile-bg: linear-gradient(to bottom right, rgba(255, 0, 0, 0.35), rgba(56, 50, 61, 0.6));
     --nav: rgba(31, 20, 25, 0.88);
     --surface: #2b1d24;
@@ -54,6 +57,7 @@
 
   [data-theme="3"] {
     --background: linear-gradient(to bottom right, #142228, #201829);
+    --card-bg: linear-gradient(to bottom left, #142228, #201829);
     --profile-bg: linear-gradient(to bottom right, rgba(59, 112, 112, 0.5), rgba(32, 24, 41, 0.6));
     --nav: rgba(20, 34, 40, 0.88);
     --surface: #1b2d36;
@@ -67,6 +71,7 @@
 
   [data-theme="4"] {
     --background: linear-gradient(to bottom left, #2a2a1d, #23272a);
+    --card-bg: linear-gradient(to bottom right, #2a2a1d, #23272a);
     --profile-bg: linear-gradient(to bottom left, rgba(255, 251, 0, 0.25), rgba(50, 57, 61, 0.6));
     --nav: rgba(30, 32, 34, 0.88);
     --surface: #2a2c2f;
@@ -80,6 +85,7 @@
 
   [data-theme="5"] {
     --background: linear-gradient(to bottom, #dbeafe, #bfdbfe);
+    --card-bg: linear-gradient(to bottom right, #dbeafe, #bfdbfe);
     --profile-bg: linear-gradient(to bottom, #bfdbfe, #93c5fd);
     --nav: rgba(219, 234, 254, 0.9);
     --surface: #eff6ff;
@@ -93,6 +99,7 @@
 
   [data-theme="6"] {
     --background: linear-gradient(to bottom, #f5eed2, #e8dcc0);
+    --card-bg: linear-gradient(to bottom right, #f5eed2, #e8dcc0);
     --profile-bg: linear-gradient(to bottom, #f5eed2, #ece0bd);
     --nav: rgba(245, 238, 210, 0.92);
     --surface: #fbf7e8;

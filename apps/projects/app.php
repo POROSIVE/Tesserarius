@@ -58,7 +58,7 @@ if ($totalCount > 0) {
 
 $projectGenre["test"] = ["test"];
 $totalDisplayed = count($shownProjects);
-save_prev_loc('projects');
+save_prev_loc('/projects');
 $meta['title'] = 'Tesserarius / Projects';
 $meta['body_class'] = "relative w-full min-h-screen flex flex-col items-center text-[var(--text)] z-[2]";
 ?>
@@ -102,7 +102,7 @@ $meta['body_class'] = "relative w-full min-h-screen flex flex-col items-center t
   };
   ?>
   <?php if ($headingText !== ''): ?>
-    <h2 class="pb-2 w-full text-lg font-bold"><?= e($headingText) ?></h2>
+    <h2 class="px-2 pb-2 w-full text-lg font-bold"><?= e($headingText) ?></h2>
   <?php endif; ?>
 
   <?php if ($noProjects): ?>
@@ -114,15 +114,15 @@ $meta['body_class'] = "relative w-full min-h-screen flex flex-col items-center t
   <?php else: ?>
     <?php foreach ($shownProjects as $value): ?>
       <?php $projType = $projectGenre[$value["project_genre"]] ?? 'Undefined'; ?>
-      <div class="relative p-2 w-full flex items-center gap-3 bg-[var(--surface)] hover:border hover:border-[var-(--borders)] rounded">
+      <div class="relative w-full h-fit flex gap-3 bg-[var(--surface)] border border-[var(--borders)] hover:border-[var(--accent)] rounded">
         <img src="#" class="h-[10vh] aspect-video object-cover rounded">
-        <div class="ml-2 h-full flex flex-col gap-1">
-          <h2 class="mr-auto text-base font-bold"><?= e($value['project_name']) ?></h2>
-          <h2 class="mr-auto text-sm text-[var(--muted)]"><?= e($value['project_desc']) ?></h2>
-          <p class="mt-auto mr-auto text-sm text-[var(--muted)]"><?= e($projType) ?></p>
+        <div class="p-2 flex flex-col gap-1">
+          <h2 class="text-base font-bold"><?= e($value['project_name']) ?></h2>
+          <h2 class="text-sm text-[var(--muted)]"><?= e($value['project_desc']) ?></h2>
+          <p class="mt-auto text-sm text-[var(--muted)]"><?= e($projType) ?></p>
         </div>
-        <div class="ml-auto h-full flex flex-col">
-          <p class="mt-auto ml-auto text-sm text-[var(--muted)]"><?= e($value['release_date']) ?></p>
+        <div class="ml-auto p-2 flex flex-col">
+          <p class="text-sm text-[var(--muted)]"><?= substr($value['release_date'], 0, 10) ?></p>
         </div>
         <a href="<?= e($base_path) ?>/projects/<?= e($value['id']) ?>" class="link-cover">.</a>
       </div>
