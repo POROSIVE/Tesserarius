@@ -26,10 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   }
 }
 
-$fetchProfile = DB::query(
-  "SELECT profile.*, account.approval_state FROM profile INNER JOIN account ON profile.profile_tag = account.profile_tag
-   WHERE account.approval_state = 'approved' AND profile.profile_tag = ? LIMIT 1", [$profileTag]
-)->fetch_assoc();
+$fetchProfile = DB::query("SELECT * FROM profile WHERE profile.profile_tag = ? LIMIT 1", [$profileTag])->fetch_assoc();
 if (!$fetchProfile) {
   msg_set("Cannot access logged account profile");
   redir_loc("/");

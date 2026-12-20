@@ -7,7 +7,7 @@ if ($opened_id === "" || $opened_id === null) {
 }
 $fetchProfile = DB::query(
   "SELECT profile.*, account.approval_state FROM profile INNER JOIN account ON profile.profile_tag = account.profile_tag
-   WHERE account.approval_state = 'approved' AND profile.profile_tag = ? LIMIT 1", [$opened_id]
+   WHERE account.approval_state = \x27approved\x27 AND profile.profile_tag = ? LIMIT 1", [$opened_id]
 )->fetch_assoc();
 if (!$fetchProfile) {
   msg_set("Cannot access profile data");

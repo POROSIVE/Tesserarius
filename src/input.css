@@ -43,7 +43,7 @@
 
   [data-theme="2"] {
     --background: linear-gradient(to bottom right, #1f1419, #38323d);
-    --card-bg: linear-gradient(to bottom left, #1f1419, #38323d);
+    --card-bg: linear-gradient(to right, #2b1720, #322b36);
     --profile-bg: linear-gradient(to bottom right, rgba(255, 0, 0, 0.35), rgba(56, 50, 61, 0.6));
     --nav: rgba(31, 20, 25, 0.88);
     --surface: #2b1d24;
@@ -221,7 +221,7 @@
     width: 100%;
     height: 100%;
     font-size: 17px;
-    color: #ffffff;
+    color: var(--accent-text);
     text-align: left;
   }
   #borderanimate {
@@ -240,8 +240,53 @@
     right: 0;
     height: 100%;
     width: 100%;
-    background: #ffa010be;
+    background: var(--borders);
     animation: ReverseTimer 4.5s linear forwards;
+  }
+  /* Immersive */
+  .immersive-scrim-bottom {
+    background: linear-gradient(
+      to top,
+      rgba(10, 12, 16, 0.96) 0%,
+      rgba(10, 12, 16, 0.72) 38%,
+      rgba(10, 12, 16, 0.22) 72%,
+      rgba(10, 12, 16, 0.45) 100%
+    );
+  }
+  .immersive-scrim-left {
+    background: linear-gradient(
+      to right,
+      rgba(10, 12, 16, 0.88) 0%,
+      rgba(10, 12, 16, 0.42) 48%,
+      transparent 100%
+    );
+  }
+  .launcher-glass {
+    background: rgba(18, 22, 28, 0.62);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .launcher-cta {
+    box-shadow: 0 0 24px -4px var(--accent);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  }
+  .launcher-cta:hover {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 0 32px 0px var(--accent);
+    filter: brightness(1.08);
+  }
+  .hero-thumb-active {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 12px -2px var(--accent);
+    transform: translateY(-2px);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 @keyframes ReverseTimer {
