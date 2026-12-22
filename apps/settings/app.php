@@ -44,9 +44,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["request"] ?? "") !== "") {
     $allowInvites = (bool) ($preferences["allow_invites"] ?? false);
     $newThemes = (string) ($_POST["selectedThemes"] ?? $themes);
     $newShowcased = (string) ($_POST["selectedShowcased"] ?? $showcased);
+    $immersive = (bool) ($preferences["immersive"] ?? false);
     if (!isset($_POST["selectedThemes"]) && !isset($_POST["selectedShowcased"])) {
       $newState = isset($_POST["private"]);
       $newInvitePref = isset($_POST["allowinvites"]);
+      $newImmersive = isset($_POST["immersive"]);
       if ($newState !== $private) {
         $private = $newState;
         $changed[] = "private";
@@ -55,6 +57,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["request"] ?? "") !== "") {
       if ($newInvitePref !== $allowInvites) {
         $allowInvites = $newInvitePref;
         $changed[] = "invites";
+        $changes++;
+      }
+      if ($newImmersive !== $immersive) {
+        $immersive = $newImmersive;
+        $changed[] = "Immersive mode";
         $changes++;
       }
     }
@@ -79,6 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["request"] ?? "") !== "") {
       "themes"        => $themes,
       "showcased"     => $showcased,
       "allow_invites" => $allowInvites,
+      "immersive"     => $immersive,
     ], JSON_UNESCAPED_SLASHES);
     DB::query("UPDATE profile SET preferences = ? WHERE profile_tag = ?", [$updatedPreferences, $profileTag]);
     msg_set("Preferences saved: " . implode(', ', $changed) . ".");
@@ -98,6 +106,7 @@ $private = (bool) ($preferences["private"] ?? false);
 $themes = (string) ($preferences["themes"] ?? "0");
 $showcased = (string) ($preferences["showcased"] ?? "");
 $allowInvites = (bool) ($preferences["allow_invites"] ?? false);
+$immersive = (bool) ($preferences["immersive"] ?? false);
 $themesOption = ["0","1","2","3","4","5","6",];
 
 
@@ -260,7 +269,7 @@ $meta['title'] = 'Tesserarius / Settings';
         <h1  class="mt-auto w-full text-3xl font-bold text-inherit"><?= e($profileName) ?></h1>
         <p class="text-sm text-inherit"><?= e($profileJoin) ?></p>
         <div type="text" class="inptxt mt-1 w-full min-h-[12vh] max-h-[20vh] text-sm text-inherit overflow-y-auto resize-none" id="desc" name="desc" autocomplete="off" placeholder="Input new desc here or leave empty" maxlength="500" required><?= e($profileDesc) ?></div>
-        <h2 id="accentDisplay" class="mt-auto p-1 w-full text-3xl bg-[var(--accent)] text-[var(--accent-text)] font-bold">Preview</h2>
+        <h2 id="accentDisplay" class="mt-auto p-1 w-full text-3xl bg-[var(--bg-accent)] text-[var(--accent-text)] font-bold">Preview</h2>
       </div>
     </div>
     <div class="relative mx-auto pt-2 px-4 w-full flex">
@@ -274,7 +283,7 @@ $meta['title'] = 'Tesserarius / Settings';
         <input type="checkbox" name="themesCheckbox" id="themesCheckbox" value="<?= $tid ?>">
         <div class="relative w-full h-full flex flex-col text-inherit">
           <h2 class="relative px-3 w-full h-full text-xl font-bold flex items-center text-inherit">Theme <?= $tid ?> Preview</h2>
-          <h2 id="accentDisplay" class="relative mt-auto px-3 w-full h-full text-xl bg-[var(--accent)] text-[var(--accent-text)] font-bold flex items-center">Accent Preview</h2>
+          <h2 id="accentDisplay" class="relative mt-auto px-3 w-full h-full text-xl bg-[var(--bg-accent)] text-[var(--accent-text)] font-bold flex items-center">Accent Preview</h2>
         </div>
       </div>
       <?php
@@ -296,33 +305,33 @@ $meta['title'] = 'Tesserarius / Settings';
     <div class="relative mt-2 w-full flex flex-col gap-3">
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Profile Picture</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('pfpDialog');">Change</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--bg-accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('pfpDialog');">Change</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Profile Details</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('editDetail'); formLoad(this, 'descForm');" data-profiledesc="<?= e($profileDesc) ?>">Edit</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--bg-accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('editDetail'); formLoad(this, 'descForm');" data-profiledesc="<?= e($profileDesc) ?>">Edit</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Showcased Badge</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('badge');">Change</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--bg-accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('badge');">Change</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Themes</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('theme');">Change</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--bg-accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('theme');">Change</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Preferences</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('preference');">Open</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--bg-accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" onclick="showElem('preference');">Open</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
         <label>Reset Password</label>
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" href="<?= e($base_path) ?>/auth/reset">Reset</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--bg-accent)] text-[var(--accent-text)] border-[var(--borders)] rounded-md hover:invert cursor-pointer" href="<?= e($base_path) ?>/auth/reset">Reset</a>
       </div>
       <div class="relative mx-auto w-[95%] px-4 py-1 flex items-center justify-between">
-        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--accent)] text-[var(--accent-text)] border border-[var(--borders)] rounded-md hover:bg-red-500 hover:text-white cursor-pointer" onclick="showElem('logout');">Log-Out</a>
+        <a class="relative ml-auto px-4 py-1 min-w-[10vw] text-center bg-[var(--bg-accent)] text-[var(--accent-text)] border border-[var(--borders)] rounded-md hover:bg-red-500 hover:text-white cursor-pointer" onclick="showElem('logout');">Log-Out</a>
       </div>
     </div>
-    <form id="preference" class="relative mt-3 mx-auto py-3 w-[95%] hidden flex-col gap-3 bg-[var(--accent)] text-[var(--accent-text)] rounded-md" action="<?= e($base_path) ?>/settings" method="post">
+    <form id="preference" class="relative mt-3 mx-auto py-3 w-[95%] hidden flex-col gap-3 bg-[var(--bg-accent)] text-[var(--accent-text)] rounded-md" action="<?= e($base_path) ?>/settings" method="post">
       <?= csrf_field() ?>
       <input class="hiddeninp" type="text" name="request" value="preferences" hidden readonly>
       <div class="relative mx-auto pt-2 px-4 w-full flex justify-between gap-2">
@@ -332,6 +341,10 @@ $meta['title'] = 'Tesserarius / Settings';
       <div class="relative mx-auto pt-2 px-4 w-full flex justify-between gap-2">
         <label for="allowinvites">Allow invites?</label>
         <input type="checkbox" name="allowinvites" id="allowinvites" <?= $allowInvites === true ? 'checked' : '' ?>>
+      </div>
+      <div class="relative mx-auto pt-2 px-4 w-full flex justify-between gap-2">
+        <label for="immersive">Enable immersive</label>
+        <input type="checkbox" name="immersive" id="immersive" <?= $immersive === true ? 'checked' : '' ?>>
       </div>
       <div class="relative mx-auto pt-2 px-4 w-full flex">
         <input class="relative ml-auto py-[5px] px-4 min-w-[10vw] text-4 font-bold text-black bg-[rgb(232,213,4)] rounded-[5px] cursor-pointer" type="submit" name="submit" value="Update Settings">

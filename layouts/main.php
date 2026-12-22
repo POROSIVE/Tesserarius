@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 $get_msg = msg_get();
+$IMMERSIVE = get_mode();
 $body_class = $meta['body_class'] ?? 'w-full min-h-screen overflow-x-hidden';
 ?>
 <!DOCTYPE html>

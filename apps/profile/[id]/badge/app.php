@@ -151,20 +151,21 @@ if (isset($_GET["filter"])) {
 }
 
 $meta["title"] = "Tesserarius / " . $profileName ." badge";
-if ($isOwningBadge === true) {
+if ($isOwningBadge === true && isset($filter)) {
   if ($filter === "one") {
     $meta["title"] = "Tesserarius / " . $profileName ." badge / ". $fetchedBadgeData["badge_name"];
   } else if ($filter === "pack") {
     $meta["title"] = "Tesserarius / " . $profileName ." badge / " . $BadgePackFetch["pack_name"];
   }
+} else {
+  $meta["title"] = "Tesserarius / " . $profileName ." badge";
 }
 ?>
-<?php components('nav', ['base_path' => $base_path, 'active' => '']); ?>
-<?php
+<?php components('nav', ['base_path' => $base_path, 'active' => '']); 
 if ((isset($_GET["filter"]) && $_GET["filter"] === "one") === true):
   foreach ($ownedBadges as $bId => $bValue):
 ?>
-  <div class="relative mx-auto pt-2 w-full h-full flex flex-col gap-2 z-[15]">
+  <div data-theme="<?= e($themes) ?>" class="relative mx-auto pt-2 w-full h-full flex flex-col gap-2 z-[15]">
     <div class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[15vh] flex flex-col md:flex-row items-center gap-4 bg-[var(--bg-accent)] text-[var(--accent-text)] rounded z-[3]">
       <div class="relative my-auto w-[80%] md:w-[10%] aspect-square flex items-center justify-center z-[4]">
         <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $opened_id .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto h-full object-cover rounded-md z-[4]">
@@ -196,7 +197,7 @@ if ((isset($_GET["filter"]) && $_GET["filter"] === "one") === true):
 endif;
 if ((isset($_GET["filter"]) && $_GET["filter"] === "pack") === true):
 ?>
-  <div class="relative mx-auto pt-2 w-full h-full flex flex-col gap-2 z-[15]">
+  <div data-theme="<?= e($themes) ?>" class="relative mx-auto pt-2 w-full h-full flex flex-col gap-2 z-[15]">
     <div class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[15vh] flex flex-col md:flex-row items-center gap-4 bg-[var(--bg-accent)] text-[var(--accent-text)] rounded z-[3]">
       <div class="relative my-auto w-[80%] md:w-[10%] aspect-square flex items-center justify-center z-[4]">
         <img src="<?= ($BadgePackFetch["pack_icon"] !== '' && $BadgePackFetch["pack_icon"] !== 'empty') ? public_sls('/badge/pack/'. $BadgePackFetch["pack_icon"]) : public_sls('/icon/copy.svg') ?>" class="relative m-auto aspect-auto h-full object-cover rounded-md z-[4]">
@@ -252,7 +253,7 @@ if ((isset($_GET["filter"]) && $_GET["filter"] === "pack") === true):
 endif;
 if ((isset($_GET["filter"]) && $_GET["filter"] === "one") === false && (isset($_GET["filter"]) && $_GET["filter"] === "pack") === false):
 ?>
-  <div class="relative mx-auto pt-2 w-full h-full flex flex-col gap-2 z-[15]">
+  <div data-theme="<?= e($themes) ?>" class="relative mx-auto pt-2 w-full h-full flex flex-col gap-2 z-[15]">
     <div class="relative mx-auto p-4 w-full max-w-[100vh] min-h-[15vh] flex flex-col md:flex-row items-center gap-4 bg-[var(--bg-accent)] text-[var(--accent-text)] rounded z-[3]">
       <div class="relative my-auto w-[80%] md:w-[10%] aspect-square flex items-center justify-center z-[4]">
         <img src="<?= ($profilePic !== '' && $profilePic !== 'empty') ? public_sls('/pfp/'. $opened_id .'/'. $profilePic) : public_sls('/icon/person.svg') ?>" class="relative m-auto aspect-auto h-full object-cover rounded-md z-[4]">

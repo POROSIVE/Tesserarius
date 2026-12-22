@@ -35,18 +35,27 @@ while ($pack = $badgePackFetch->fetch_assoc()) {
     ];
   }
 }
-$IMMERSIVE = (($_GET['immersive'] ?? '0') === '1');
+$IMMERSIVE = (bool) ($_SESSION["immersive"] ?? false);
+$profileTag = SessionManager::webSessionVerify();
+$collection = [];
+if ($profileTag !== null) {
+  $fetchProfile = DB::query("SELECT * FROM profile WHERE profile.profile_tag = ? LIMIT 1", [$profileTag])->fetch_assoc();
+  if ($fetchProfile) {
+    $collection = json_decode((string) $fetchProfile["collection"], true) ?: [];
+    $preferences = json_decode((string) $fetchProfile["preferences"], true) ?: [];
+  }
+}
 $heroSlides = [
   ['src' => $base_path.'/public/img/contoour5.png', 'label' => 'Main image'],
   ['src' => '#', 'label' => 'image 1'],
   ['src' => '#', 'label' => 'image 2'],
+  ['src' => '#', 'label' => 'image 3'],
+  ['src' => '#', 'label' => 'image 4'],
+  ['src' => '#', 'label' => 'image 5'],
+  ['src' => '#', 'label' => 'image 6'],
+  ['src' => '#', 'label' => 'image 7'],
+  ['src' => '#', 'label' => 'image 8'],
 ];
-$profileTag = SessionManager::webSessionVerify();
-$collection = [];
-$fetchProfile = DB::query("SELECT * FROM profile WHERE profile.profile_tag = ? LIMIT 1", [$profileTag])->fetch_assoc();
-if ($fetchProfile) {
-  $collection = json_decode((string) $fetchProfile["collection"], true) ?: [];
-}
 $project_name   = (string) $fetchProject["project_name"];
 $project_desc   = (string) $fetchProject["project_desc"];
 $project_detail = (string) $fetchProject["project_detail"];
@@ -61,19 +70,13 @@ $release_date = (string) $fetchProject["release_date"];
 $orgs_name  = (string) $fetchOrgs["orgs_name"];
 
 save_prev_loc('/projects/' . urlencode($view_id));
-$meta['title'] = 'Tesserarius /' . $project_name;
+$meta['title'] = 'Tesserarius / ' . $project_name;
 $meta['body_class'] = "relative w-full min-h-screen flex flex-col items-center text-[var(--text)] z-[2]";
 ?>
-<div class="fixed bottom-4 left-4 z-50">
-  <a href="<?= e($base_path) ?>/projects/<?= e($view_id) ?>?immersive=<?= $IMMERSIVE ? '0' : '1' ?>" class="launcher-glass px-3 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase text-white hover:border-[var(--accent)] transition-all flex items-center gap-2">
-    <span class="size-2 rounded-full <?= $IMMERSIVE ? 'bg-[var(--accent)]' : 'bg-[var(--muted)]' ?>"></span>
-    <?= $IMMERSIVE ? 'normal' : 'Immersive' ?>
-  </a>
-</div>
-<?php if (!$IMMERSIVE): ?>
 <?php components('nav', ['base_path' => $base_path, 'active' => 'projects']); ?>
+<?php if (!$IMMERSIVE): ?>
 <section class="mt-2 w-full flex flex-col gap-3 z-[2]">
-  <div class="mx-auto w-full lg:w-[75%] flex flex-col-reverse lg:flex-row gap-2 z-[4]">
+  <div class="mx-auto w-full max-w-full lg:max-w-7xl flex flex-col-reverse lg:flex-row gap-2 z-[4]">
     <div class="w-auto lg:w-[70%] h-[30vh] lg:h-[60vh] aspect-video flex bg-[var(--surface)] overflow-x-auto gap-2 rounded">
       <img src="#" class="relative h-full aspect-video object-cover shrink-0" alt="">
       <img src="#" class="relative h-full aspect-video object-cover shrink-0" alt="">
@@ -109,7 +112,7 @@ $meta['body_class'] = "relative w-full min-h-screen flex flex-col items-center t
       <?php endif; ?>
     </div>
   </div>
-  <div class="mx-auto w-full lg:w-[75%] flex flex-col lg:flex-row gap-4">
+  <div class="mx-auto w-full max-w-full lg:max-w-7xl flex flex-col lg:flex-row gap-4">
     <div class="w-full lg:w-[70%] flex flex-col gap-3">
         <?php if ($release_status !== "" && $release_status !== "release"): ?>
           <div class="p-3 flex flex-col gap-1 bg-[image:var(--card-bg)] border border-[var(--borders)] rounded shadow-cgcc-white">
@@ -123,10 +126,10 @@ $meta['body_class'] = "relative w-full min-h-screen flex flex-col items-center t
             <?= e(($project_detail !== "") ? $project_detail : "No information about the project") ?>
         </div>
     </div>
-    <div class="mb-auto py-[15px] px-2 w-full lg:w-[30%] bg-[image:var(--card-bg)] flex flex-col rounded gap-2">
+    <div class="mb-auto py-4 px-2 w-full lg:w-[30%] bg-[image:var(--card-bg)] flex flex-col rounded gap-2">
       <?php if ($profileTag !== null && isset($collection[$view_id])): ?>
-          <div class="relative p-2 w-full flex flex-col bg-[rgb(111,82,177)] border border-[var(--borders)] rounded">
-              <h2 class="w-full text-[15px] font-extrabold">logged stats</h2>
+          <div class="relative p-2 w-full flex flex-col bg-[var(--surface)] border border-[var(--borders)] rounded">
+              <h2 class="w-full text-base font-extrabold">logged stats</h2>
               <p class="text-sm">Total Time: <?= e((string) $collection[$view_id]['Hours']) ?> Hours</p>
               <p class="text-sm">Last Login: <?= e($collection[$view_id]['lastLog']) ?></p>
           </div>
@@ -158,7 +161,9 @@ $meta['body_class'] = "relative w-full min-h-screen flex flex-col items-center t
     </div>
   </div>
 </section>
-<?php else: ?>
+<?php else: 
+  $enable_control = count($heroSlides) > 3;
+?>
 <section class="relative w-full flex flex-col items-center z-[2]">
   <div class="relative w-full h-screen flex flex-col justify-between overflow-hidden border-b border-[var(--borders)] bg-[image:var(--background)]">
     <div class="absolute inset-0 z-0 overflow-hidden">
@@ -166,37 +171,17 @@ $meta['body_class'] = "relative w-full min-h-screen flex flex-col items-center t
       <div class="absolute inset-0 immersive-scrim-left"></div>
       <div class="absolute inset-0 immersive-scrim-bottom"></div>
     </div>
-    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 lg:px-8 pt-5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <a href="<?= e($base_path) ?>/projects" class="launcher-glass px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider text-white/90 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors">Projects list</a>
-        <?php if ($release_status !== "" && $release_status !== "release"): ?>
-          <a href="https://github.com/POROSIVE/Tesserarius/blob/main/docs/main.md#release" class="launcher-glass px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider text-[var(--accent)] hover:brightness-110 transition-all">
-            Status: <?= e($release_status) ?>
-          </a>
-        <?php endif; ?>
-      </div>
-      <div class="launcher-glass px-3 py-1.5 rounded text-xs text-white/80 tracking-wider">
-        RELEASED: <span class="text-white font-bold"><?= e(substr($release_date, 0, 10)) ?></span>
-      </div>
-    </div>
-    <aside class="hidden lg:flex flex-col gap-2.5 absolute right-6 top-1/2 -translate-y-1/2 z-20">
+    <div class="relative z-10 mx-auto w-full h-fit max-w-7xl px-4 lg:px-8 pt-5 flex flex-wrap items-center gap-2">
       <?php if ($repo_url !== ""): ?>
-        <a href="<?= e($repo_url) ?>" target="_blank" rel="noopener noreferrer" title="GitHub Repository" class="launcher-glass size-12 rounded-lg flex items-center justify-center hover:border-[var(--accent)] hover:scale-105 transition-all">
-          <img src="<?= public_sls('/icon/logo-github.svg') ?>" alt="GitHub" class="w-5 h-5 object-contain invert">
-        </a>
+      <a href="<?= e($repo_url) ?>" target="_blank" rel="noopener noreferrer" title="GitHub Repository" class="px-2 py-1.5 rounded text-xs font-bold uppercase tracking-wider bg-gray-300 hover:brightness-110 transition-all">
+        <img src="<?= public_sls('/icon/logo-github.svg') ?>" alt="GitHub" class="w-5 h-5 object-contain invert">
+      </a>
       <?php endif; ?>
-      <a href="#immersive-details" title="Project Details" class="launcher-glass size-12 rounded-lg flex items-center justify-center text-white/90 text-xs font-extrabold hover:border-[var(--accent)] hover:text-[var(--accent)] hover:scale-105 transition-all">INFO</a>
-      <?php if (!empty($badgePack)): ?>
-        <a href="#immersive-badges" title="Collectible Badges" class="launcher-glass size-12 rounded-lg flex flex-col items-center justify-center text-white/90 hover:border-[var(--accent)] hover:text-[var(--accent)] hover:scale-105 transition-all">
-          <span class="text-[10px] font-bold leading-none">BDG</span>
-          <span class="text-xs font-extrabold text-[var(--accent)]"><?= count($badgePack) ?></span>
-        </a>
-      <?php endif; ?>
-    </aside>
+    </div>
     <div class="relative z-10 mx-auto w-full max-w-7xl px-4 lg:px-8 pb-8 lg:pb-10 pt-16 flex flex-col gap-6">
       <div class="max-w-2xl flex flex-col gap-2.5 text-white">
         <a href="<?= e($base_path) ?>/orgs/<?= e($orgs_name) ?>" class="w-fit text-xs font-bold uppercase tracking-[0.2em] text-white/75 hover:text-[var(--accent)] transition-colors">
-          BY <span class="text-xs text-[var(--accent)]"><?= e($orgs_name) ?></span>
+          BY <span class="text-xs text-[var(--accent)]"><?= e($orgs_name) ?></span> - <?= reformat_date(substr($release_date, 0, 10), "M d, Y") ?>
         </a>
         <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-none [text-shadow:0_4px_24px_rgba(0,0,0,0.75)]">
           <?= e($project_name) ?>
@@ -217,51 +202,63 @@ $meta['body_class'] = "relative w-full min-h-screen flex flex-col items-center t
       <div class="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div class="flex flex-wrap items-center gap-4">
           <?php if ($profileTag !== null): ?>
-            <?php if (!in_array($view_id, $collection, true)): ?>
+            <?php if (!isset($collection[$view_id])): ?>
               <form name="markingout" action="<?= e($base_path) ?>/collect" method="post">
                 <?= csrf_field() ?>
                 <input class="hiddeninp" type="text" name="id" value="<?= e($view_id) ?>" hidden>
                 <button type="submit" name="MarkOut" value="MarkOut" class="launcher-cta px-8 py-3.5 rounded-md bg-[var(--bg-accent)] text-[var(--accent-text)] font-extrabold text-base uppercase tracking-widest cursor-pointer">Collect</button>
               </form>
             <?php else: ?>
-              <div class="launcher-glass px-6 py-3.5 rounded-md border border-[var(--accent)] text-[var(--accent)] font-extrabold text-sm uppercase tracking-widest">
-                &#10003; In Collection
+              <div class="launcher-cta px-6 py-3.5 bg-[var(--bg-accent)] text-[var(--accent-text)] font-extrabold text-sm uppercase tracking-widest rounded-md">
+                Open
               </div>
             <?php endif; ?>
           <?php else: ?>
-            <a href="<?= e($base_path) ?>/auth/login" class="launcher-cta px-8 py-3.5 rounded-md bg-[var(--bg-accent)] text-[var(--accent-text)] font-extrabold text-base uppercase tracking-widest">Sign In to Collect</a>
+            <a href="<?= e($base_path) ?>/auth/login" class="launcher-cta px-8 py-3.5 rounded-md bg-[var(--bg-accent)] text-[var(--accent-text)] font-extrabold text-base uppercase tracking-widest">Sign In to Get</a>
           <?php endif; ?>
           <?php if ($profileTag !== null && isset($collection[$view_id])): ?>
             <div class="launcher-glass px-4 py-2 rounded-md flex items-center gap-5 text-white">
               <div class="flex flex-col">
-                <span class="text-[10px] uppercase tracking-widest text-white/60">Tracked Time</span>
+                <span class="text-xs uppercase tracking-widest text-white/60">Total Time</span>
                 <span class="text-sm font-bold"><?= e((string) $collection[$view_id]['Hours']) ?> hrs</span>
               </div>
               <div class="h-6 w-px bg-white/15"></div>
               <div class="flex flex-col">
-                <span class="text-[10px] uppercase tracking-widest text-white/60">Last Logged</span>
+                <span class="text-xs uppercase tracking-widest text-white/60">Last Playing</span>
                 <span class="text-sm font-bold"><?= e($collection[$view_id]['lastLog']) ?></span>
               </div>
             </div>
           <?php endif; ?>
         </div>
-        <div class="flex items-center gap-2 no-scrollbar pb-1">
+        <div class="w-full lg:w-auto max-w-3xl flex items-stretch gap-1.5 no-scrollbar">
+          <?php if ($enable_control): ?>
+            <button type="button" onclick="slideHero(-1)" aria-label="Previous" class="my-2.5 px-2.5 shrink-0 flex items-center justify-center text-sm font-extrabold border border-[var(--borders)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">
+              &#10094;
+            </button>
+          <?php endif;  ?>
+          <div id="hero-thumb-track" class="py-2.5 px-1 flex-1 min-w-0 flex items-center gap-2 overflow-x-auto scroll-smooth no-scrollbar">
           <?php foreach ($heroSlides as $idx => $slide): ?>
-            <button type="button" data-hero-src="<?= e($slide['src']) ?>" onclick="switchHeroSlide(this)" class="hero-thumb relative w-28 sm:w-32 aspect-video shrink-0 rounded overflow-hidden border-2 border-white/20 bg-[var(--surface)] transition-all duration-200 hover:border-white/70 cursor-pointer <?= $idx === 0 ? 'hero-thumb-active' : '' ?>">
+            <button type="button" data-hero-index="<?= $idx ?>" data-hero-src="<?= e($slide['src']) ?>" onclick="switchHeroSlide(this)" class="hero-thumbs relative w-28 sm:w-32 aspect-video shrink-0 hero-thumb border-2 border-white/20 bg-[var(--surface)] rounded overflow-hidden transition-all duration-200 hover:border-white/70 cursor-pointer <?= $idx === 0 ? 'hero-thumb-active' : '' ?>">
               <img src="<?= e($slide['src']) ?>" alt="<?= e($slide['label']) ?>" class="w-full h-full object-cover">
-              <span class="absolute bottom-0 inset-x-0 px-1.5 py-0.5 text-[10px] text-left text-white/90 bg-black/60 truncate">
+              <span class="absolute bottom-0 inset-x-0 px-1.5 py-0.5 text-xs text-left text-white/90 bg-black/60 truncate">
                 <?= e($slide['label']) ?>
               </span>
             </button>
           <?php endforeach; ?>
+          </div>
+          <?php if ($enable_control): ?>
+            <button type="button" onclick="slideHero(1)" aria-label="Previous" class="my-2.5 px-2.5 shrink-0 flex items-center justify-center text-sm font-extrabold border border-[var(--borders)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">
+              &#10095;
+            </button>
+          <?php endif; ?>
         </div>
-
       </div>
     </div>
   </div>
 </section>
 
 <script>
+let currentHeroIdx = 0;
 function switchHeroSlide(btn) {
   const heroBg = document.getElementById('immersive-hero-bg');
   const nextSrc = btn.dataset.heroSrc;
@@ -273,6 +270,15 @@ function switchHeroSlide(btn) {
   }, 150);
   document.querySelectorAll('.hero-thumb').forEach(el => el.classList.remove('hero-thumb-active'));
   btn.classList.add('hero-thumb-active');
+  currentHeroIdx = Number(btn.dataset.heroIndex || 0);
+  btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+}
+
+function slideHero(dir) {
+  const thumbs = document.querySelectorAll('.hero-thumb');
+  if (!thumbs.length) return;
+  const nextIdx = (currentHeroIdx + dir + thumbs.length) % thumbs.length;
+  switchHeroSlide(thumbs[nextIdx]);
 }
 </script>
 <?php endif; ?>

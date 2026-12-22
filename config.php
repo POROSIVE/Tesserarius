@@ -629,8 +629,25 @@ function get_user_theme(): string {
   $row = DB::query("SELECT preferences FROM profile WHERE profile_tag = ? LIMIT 1", [$tag])->fetch_assoc();
   $prefs = $row ? (json_decode((string) ($row["preferences"] ?? ""), true) ?: []) : [];
   $theme = (string) ($prefs["themes"] ?? "0");
+  $IMMERSIVE = (bool) ($prefs["immersive"] ?? false);
+  $_SESSION["immersive"] = $IMMERSIVE;
   $_SESSION["user_theme"] = $theme;
   $_SESSION["user_theme_tag"] = $tag;
   return $theme;
+}
+
+function get_mode(): bool {
+  $tag = SessionManager::webSessionVerify();
+  if (!$tag) {
+    return false;
+  }
+  if (isset($_SESSION["immersive"]) && ($_SESSION["immersive"] ?? "") === $tag) {
+    return (string) $_SESSION["immersive"];
+  }
+  $row = DB::query("SELECT preferences FROM profile WHERE profile_tag = ? LIMIT 1", [$tag])->fetch_assoc();
+  $prefs = $row ? (json_decode((string) ($row["preferences"] ?? ""), true) ?: []) : [];
+  $IMMERSIVE = (bool) ($prefs["immersive"] ?? false);
+  $_SESSION["immersive"] = $IMMERSIVE;
+  return $IMMERSIVE;
 }
 ?>

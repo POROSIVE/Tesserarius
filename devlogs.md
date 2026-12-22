@@ -4,7 +4,8 @@ start of the devlogs, all the things done within the first two day of working on
 ## What's left to be done
 - [x] badges
 - [x] working smtp
-- [ ] software listing
+- [x] software listing
+- [ ] api
 - [ ] docs
 
 ## 10/11/26
@@ -81,4 +82,9 @@ Now that it work again I also made the reusable sending mail function into the c
 
 ## 14/12/2026
 Developing the theme system for whole site, at first tried to use javascript for making the other profile viewer theme visible while keeping the navbar and bg intact from it. Ditched them immediately because I realized I can do that without the script(and avoid the probably potential vulnerability).
-the settings theme edit part were also easily modified with just a few tweak and removing another bloat ifelse statement.    
+the settings theme edit part were also easily modified with just a few tweak and removing another bloat ifelse statement.
+
+## 22/12/2026
+now the modes can be switched from the user settings, though the modes lack any effect on many existing pages.
+The main goal on implementing many of these feature are to focus on giving the actual user of the project the best experience unlike the predecessor that focused only for learning implementing the technology.
+As of now the project development will be slowed down for a few days for making media serving service, as well as designing the orgs side tools.

@@ -63,7 +63,7 @@ $meta['title'] = 'Tesserarius / Projects';
 $meta['body_class'] = "relative w-full min-h-screen flex flex-col items-center text-[var(--text)] z-[2]";
 ?>
 <?php components('nav', ['base_path' => $base_path, 'active' => 'projects']); ?>
-<div class="relative mx-auto w-full lg:max-w-6xl flex flex-col gap-2 z-[3]">
+<div class="relative mx-auto w-full lg:max-w-7xl flex flex-col gap-2 z-[3]">
   <div class="relative p-2 w-full flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-accent)]">
     <p class="relative text-base text-inherit flex items-center gap-2">
       Sort by
